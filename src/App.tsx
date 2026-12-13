@@ -1,58 +1,86 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { useEffect } from "react";
-import Home from "./pages/Home";
-import About from "./pages/About";
-import Skills from "./pages/Skills";
-import Experience from "./pages/Experience";
-import Projects from "./pages/Projects";
-import Contact from "./pages/Contact";
-import NotFound from "./pages/NotFound";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Toaster } from "@/components/ui/sonner";
+import SiteNav from "@/components/layout/SiteNav";
+import SiteFooter from "@/components/layout/SiteFooter";
+import Loader from "@/components/layout/Loader";
+import Home from "@/pages/Home";
+import NotFound from "@/pages/NotFound";
+import { IntroContext } from "@/lib/intro";
+import { ScrollTrigger, SmoothScrollProvider, useSmoothScroll } from "@/lib/motion";
 
-const queryClient = new QueryClient();
+const ProjectDetail = lazy(() => import("@/pages/ProjectDetail"));
 
-const ScrollToHash = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    const hash = location.hash.replace("#", "");
-    if (hash) {
-      const element = document.getElementById(hash);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth", block: "start" });
-        return;
-      }
-    }
-
-    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
-  }, [location.pathname, location.hash]);
-
-  return null;
+/** Old multi-page URLs now point at sections of the single story page. */
+const LEGACY_ROUTES: Record<string, string> = {
+  "/about": "about",
+  "/skills": "skills",
+  "/experience": "education",
+  "/projects": "projects",
+  "/contact": "contact",
 };
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <ScrollToHash />
+function ScrollManager() {
+  const { pathname, hash } = useLocation();
+  const scroller = useSmoothScroll();
+
+  useLayoutEffect(() => {
+    if (!hash) {
+      scroller.scrollTo(0, { immediate: true });
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash, scroller]);
+
+  useEffect(() => {
+    const id = hash.replace("#", "");
+    // Let the new page lay out and measure its pinned sections before jumping.
+    const t = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+      if (id) scroller.scrollTo(decodeURIComponent(id), { immediate: true });
+    }, 60);
+    return () => window.clearTimeout(t);
+  }, [pathname, hash, scroller]);
+
+  return null;
+}
+
+function PageFrame() {
+  const { pathname } = useLocation();
+  return (
+    <main id="main" key={pathname} className="animate-in fade-in duration-500">
+      <Suspense fallback={<div className="min-h-[100svh]" aria-busy="true" />}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/skills" element={<Skills />} />
-          <Route path="/experience" element={<Experience />} />
-          <Route path="/projects" element={<Projects />} />
-          <Route path="/contact" element={<Contact />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route path="/projects/:slug" element={<ProjectDetail />} />
+          {Object.entries(LEGACY_ROUTES).map(([path, id]) => (
+            <Route key={path} path={path} element={<Navigate to={`/#${id}`} replace />} />
+          ))}
           <Route path="*" element={<NotFound />} />
         </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+      </Suspense>
+    </main>
+  );
+}
 
-export default App;
+export default function App() {
+  const [introReady, setIntroReady] = useState(false);
+  const onIntroDone = useCallback(() => setIntroReady(true), []);
+  const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || undefined;
+
+  return (
+    <BrowserRouter basename={basename}>
+      <SmoothScrollProvider>
+        <IntroContext.Provider value={introReady}>
+          <div className="grain relative min-h-screen">
+            <Loader onDone={onIntroDone} />
+            <ScrollManager />
+            <SiteNav />
+            <PageFrame />
+            <SiteFooter />
+            <Toaster theme="dark" position="bottom-right" />
+          </div>
+        </IntroContext.Provider>
+      </SmoothScrollProvider>
+    </BrowserRouter>
+  );
+}

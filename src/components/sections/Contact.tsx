@@ -1,0 +1,188 @@
+import { useRef, useState } from "react";
+import { Github, Linkedin, Mail, MapPin } from "lucide-react";
+import { toast } from "sonner";
+import { profile } from "@/data/profile";
+import { useReveal } from "@/lib/motion";
+import { cn } from "@/lib/utils";
+
+type Status = "idle" | "sending" | "sent" | "error";
+type Fields = { name: string; email: string; subject: string; message: string };
+const EMPTY: Fields = { name: "", email: "", subject: "", message: "" };
+
+function Field({
+  id,
+  label,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-sm text-paper/80">
+        {label}
+      </label>
+      {children}
+      {error && (
+        <p id={`${id}-error`} className="mt-2 text-sm text-red-300">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const inputCls =
+  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-paper placeholder:text-haze/60 transition-colors focus:border-cyan/60 focus:bg-white/[0.05] focus:outline-none disabled:opacity-60";
+
+export default function Contact() {
+  const root = useRef<HTMLElement>(null);
+  const [data, setData] = useState<Fields>(EMPTY);
+  const [errors, setErrors] = useState<Partial<Fields>>({});
+  const [status, setStatus] = useState<Status>("idle");
+  useReveal(root);
+
+  const validate = (d: Fields) => {
+    const e: Partial<Fields> = {};
+    if (!d.name.trim()) e.name = "Enter your name.";
+    if (!/^\S+@\S+\.\S+$/.test(d.email.trim())) e.email = "Enter an email address I can reply to.";
+    if (d.message.trim().length < 10) e.message = "Write a little more so I know how to help.";
+    return e;
+  };
+
+  const onSubmit = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    const found = validate(data);
+    setErrors(found);
+    if (Object.keys(found).length) {
+      document.getElementById(Object.keys(found)[0])?.focus();
+      return;
+    }
+    setStatus("sending");
+    try {
+      const res = await fetch(profile.formEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          ...data,
+          _subject: `Portfolio message from ${data.name}${data.subject ? `: ${data.subject}` : ""}`,
+          _replyto: data.email,
+        }),
+      });
+      if (!res.ok) throw new Error(`Form service responded ${res.status}`);
+      setStatus("sent");
+      setData(EMPTY);
+      toast.success("Message sent", { description: "Thanks for writing. I'll reply by email." });
+    } catch {
+      setStatus("error");
+      toast.error("Message not sent", { description: `Check your connection and try again, or email ${profile.email}.` });
+    }
+  };
+
+  const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setData((d) => ({ ...d, [e.target.name]: e.target.value }));
+    if (errors[e.target.name as keyof Fields]) setErrors((x) => ({ ...x, [e.target.name]: undefined }));
+    if (status === "sent" || status === "error") setStatus("idle");
+  };
+
+  const sending = status === "sending";
+
+  return (
+    <section ref={root} id="contact" aria-labelledby="contact-title" className="relative overflow-hidden border-t border-white/[0.06] pb-24 pt-24 md:pb-32 md:pt-36">
+      <div aria-hidden className="pointer-events-none absolute -bottom-1/2 left-1/2 h-[90vmax] w-[90vmax] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(61,107,255,0.16),transparent)]" />
+      <div className="container relative">
+        <h2 id="contact-title" className="font-display text-display-xl font-bold [font-variation-settings:'wdth'_88]" data-reveal>
+          Let's connect
+        </h2>
+
+        <div className="mt-16 grid gap-16 lg:grid-cols-12">
+          <div className="lg:col-span-5" data-reveal>
+            <p className="max-w-[28rem] text-lg text-paper/75">
+              I'm looking for software development and cloud engineering roles, and I'm happy to talk about any of the projects
+              above. If you'd like my resume, ask in your message and I'll send the latest version.
+            </p>
+            <ul className="mt-10 space-y-5">
+              <li>
+                <a href={`mailto:${profile.email}`} className="group flex items-center gap-4">
+                  <span className="grid h-11 w-11 place-items-center rounded-full border border-white/10 transition-colors group-hover:border-cyan/60">
+                    <Mail className="h-[18px] w-[18px]" aria-hidden />
+                  </span>
+                  <span>
+                    <span className="block text-sm text-haze">Email</span>
+                    <span className="link-underline break-all">{profile.email}</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4">
+                  <span className="grid h-11 w-11 place-items-center rounded-full border border-white/10 transition-colors group-hover:border-cyan/60">
+                    <Linkedin className="h-[18px] w-[18px]" aria-hidden />
+                  </span>
+                  <span>
+                    <span className="block text-sm text-haze">LinkedIn</span>
+                    <span className="link-underline">rajath-hegde</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href={profile.github} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4">
+                  <span className="grid h-11 w-11 place-items-center rounded-full border border-white/10 transition-colors group-hover:border-cyan/60">
+                    <Github className="h-[18px] w-[18px]" aria-hidden />
+                  </span>
+                  <span>
+                    <span className="block text-sm text-haze">GitHub</span>
+                    <span className="link-underline">{profile.githubHandle}</span>
+                  </span>
+                </a>
+              </li>
+              <li className="flex items-center gap-4">
+                <span className="grid h-11 w-11 place-items-center rounded-full border border-white/10">
+                  <MapPin className="h-[18px] w-[18px]" aria-hidden />
+                </span>
+                <span>
+                  <span className="block text-sm text-haze">Based in</span>
+                  {profile.location}, India
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <form onSubmit={onSubmit} noValidate className="space-y-6 lg:col-span-7" data-reveal aria-describedby="form-status">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field id="name" label="Your name" error={errors.name}>
+                <input id="name" name="name" autoComplete="name" value={data.name} onChange={onChange} disabled={sending} aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} className={inputCls} />
+              </Field>
+              <Field id="email" label="Email address" error={errors.email}>
+                <input id="email" name="email" type="email" autoComplete="email" value={data.email} onChange={onChange} disabled={sending} aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} className={inputCls} />
+              </Field>
+            </div>
+            <Field id="subject" label="Subject (optional)">
+              <input id="subject" name="subject" value={data.subject} onChange={onChange} disabled={sending} className={inputCls} />
+            </Field>
+            <Field id="message" label="Message" error={errors.message}>
+              <textarea id="message" name="message" rows={6} value={data.message} onChange={onChange} disabled={sending} aria-invalid={!!errors.message} aria-describedby={errors.message ? "message-error" : undefined} className={cn(inputCls, "resize-y")} />
+            </Field>
+            <div className="flex flex-wrap items-center gap-5">
+              <button type="submit" disabled={sending} className="btn btn-primary min-w-[160px] disabled:cursor-wait disabled:opacity-70">
+                {sending ? (
+                  <>
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-night border-t-transparent" aria-hidden /> Sending
+                  </>
+                ) : (
+                  "Send message"
+                )}
+              </button>
+              <p id="form-status" role="status" aria-live="polite" className="text-sm">
+                {status === "sent" && <span className="text-cyan">Message sent. I'll reply by email.</span>}
+                {status === "error" && <span className="text-red-300">Message not sent. Try again or use the email link.</span>}
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  );
+}

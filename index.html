@@ -3,21 +3,87 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rajath Hegde - Full Stack Developer | AI/ML Enthusiast</title>
-    <meta name="description" content="Rajath Hegde is a versatile Full Stack Developer from Udupi, India, specializing in React, AI/ML integration, and creative video production. Available for freelance projects and full-time opportunities." />
-    <meta name="keywords" content="Full Stack Developer, AI/ML Engineer, React Developer, Web Development, Video Editor, Rajath Hegde, Udupi Developer, AI Integration, NLP, Llama 3, Node.js" />
+    <meta name="theme-color" content="#070A13" />
+    <title>Rajath Hegde | Software Developer and MCA Student</title>
+    <meta
+      name="description"
+      content="Rajath Hegde, software developer and MCA student at AMC Engineering College, Bengaluru. Projects include MemoGraph, a local-first AI memory app, CampusQuiz, an online examination platform, and a Virtual Programming Lab."
+    />
     <meta name="author" content="Rajath Hegde" />
+    <link rel="canonical" href="https://rajath-hk.github.io/portfolio_rajath/" />
 
-    <meta property="og:title" content="Rajath Hegde - Full Stack Developer | AI/ML Enthusiast" />
-    <meta property="og:description" content="Building intelligent web applications with modern frameworks and AI integration. Explore my projects and connect!" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="alternate icon" href="%BASE_URL%favicon.ico" />
+
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/src/assets/profile.jpg" />
-
+    <meta property="og:site_name" content="Rajath Hegde" />
+    <meta property="og:title" content="Rajath Hegde | Software Developer and MCA Student" />
+    <meta
+      property="og:description"
+      content="Building practical software, exploring modern technologies, and turning ideas into working applications."
+    />
+    <meta property="og:url" content="https://rajath-hk.github.io/portfolio_rajath/" />
+    <meta property="og:image" content="https://rajath-hk.github.io/portfolio_rajath/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="/src/assets/profile.jpg" />
+    <meta name="twitter:title" content="Rajath Hegde | Software Developer and MCA Student" />
+    <meta name="twitter:image" content="https://rajath-hk.github.io/portfolio_rajath/og-image.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:wght@400..600&display=swap"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Rajath Hegde",
+        "jobTitle": "Software Developer",
+        "alumniOf": "MGM Evening College, Udupi",
+        "affiliation": "AMC Engineering College, Bengaluru",
+        "url": "https://rajath-hk.github.io/portfolio_rajath/",
+        "sameAs": [
+          "https://github.com/rajath-hk",
+          "https://www.linkedin.com/in/rajath-hegde-1742462ab"
+        ]
+      }
+    </script>
+
+    <!-- Enable reveal styles before first paint, unless the visitor prefers reduced motion. -->
+    <script>
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("motion-ok");
+      }
+    </script>
+
+    <!-- GitHub Pages SPA fallback: restore a deep link that 404.html redirected here. -->
+    <script>
+      (function (l) {
+        if (l.search[1] === "/") {
+          var decoded = l.search
+            .slice(1)
+            .split("&")
+            .map(function (s) {
+              return s.replace(/~and~/g, "&");
+            })
+            .join("?");
+          window.history.replaceState(null, "", l.pathname.slice(0, -1) + decoded + l.hash);
+        }
+      })(window.location);
+    </script>
   </head>
 
   <body>
+    <noscript>
+      <p style="font-family: sans-serif; padding: 2rem; color: #e7ebf3; background: #070a13">
+        Rajath Hegde, software developer and MCA student. This site needs JavaScript. Find my work at
+        <a href="https://github.com/rajath-hk" style="color: #45e0ee">github.com/rajath-hk</a>.
+      </p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
