@@ -8,24 +8,24 @@ export default function SiteFooter() {
         <p>
           © {new Date().getFullYear()} {profile.name}. Built with React, Three.js and GSAP.
         </p>
-        <ul className="flex flex-wrap gap-x-6 gap-y-2">
+        <ul className="flex flex-wrap gap-x-6 gap-y-0 md:gap-y-2">
           <li>
-            <a className="link-underline hover:text-paper" href={profile.github} target="_blank" rel="noopener noreferrer">
+            <a className="link-underline inline-flex min-h-[44px] items-center hover:text-paper md:min-h-0" href={profile.github} target="_blank" rel="noopener noreferrer">
               GitHub
             </a>
           </li>
           <li>
-            <a className="link-underline hover:text-paper" href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+            <a className="link-underline inline-flex min-h-[44px] items-center hover:text-paper md:min-h-0" href={profile.linkedin} target="_blank" rel="noopener noreferrer">
               LinkedIn
             </a>
           </li>
           <li>
-            <a className="link-underline hover:text-paper" href={`mailto:${profile.email}`}>
+            <a className="link-underline inline-flex min-h-[44px] items-center hover:text-paper md:min-h-0" href={`mailto:${profile.email}`}>
               Email
             </a>
           </li>
           <li>
-            <Link className="link-underline hover:text-paper" to="/#projects">
+            <Link className="link-underline inline-flex min-h-[44px] items-center hover:text-paper md:min-h-0" to="/#projects">
               Projects
             </Link>
           </li>

@@ -1,12 +1,20 @@
 import quizSignin from "@/assets/projects/campusquiz-signin.webp";
 import quizImport from "@/assets/projects/campusquiz-import.webp";
 import quizPublish from "@/assets/projects/campusquiz-publish.webp";
+import mgAsk from "@/assets/projects/memograph-ask.webp";
+import mgGraph from "@/assets/projects/memograph-graph.webp";
+import mgReview from "@/assets/projects/memograph-review.webp";
+import mgRecord from "@/assets/projects/memograph-record.webp";
+import vplEditor from "@/assets/projects/vpl-editor.webp";
+import vplQuestions from "@/assets/projects/vpl-teacher-questions.webp";
+import vplDashboard from "@/assets/projects/vpl-teacher-dashboard.webp";
 
 /**
  * Project facts were taken from each project's own source: README, package manifests,
  * Prisma schema, route files, git history and status documents (checked 2026-12-13).
- * Screenshots are real captures of the running application with test data.
- * Projects without a screenshot use an architecture diagram instead; no screens are invented.
+ * Screenshots are real captures of each running application; `screensNote` says where
+ * they came from. Nothing is mocked up. MemoGraph's graph labels are blurred because the
+ * capture came from a personal test archive.
  */
 
 export type Screenshot = { src: string; alt: string; caption: string; width: number; height: number };
@@ -26,6 +34,8 @@ export type Project = {
   pipeline: { label: string; detail: string }[];
   engineering: string[];
   screenshots: Screenshot[];
+  /** Where the screenshots came from, shown under them. */
+  screensNote?: string;
   github?: string;
   githubNote?: string;
   demo?: string;
@@ -68,9 +78,39 @@ export const projects: Project[] = [
       "Single-instance guard, accessible dialogs, keyboard shortcuts and Windows High Contrast support",
       "Unit and component tests with Jest, plus documented QA audits",
     ],
-    screenshots: [],
+    screenshots: [
+      {
+        src: mgAsk,
+        alt: "Ask MemoGraph answering a question about project decisions, with numbered sources from recordings listed under the answer",
+        caption: "Ask your archive: answers cite the recordings and notes they came from",
+        width: 1366,
+        height: 1000,
+      },
+      {
+        src: mgGraph,
+        alt: "MemoGraph knowledge graph view with coloured entity nodes and relationships, node labels blurred",
+        caption: "Knowledge graph of people, projects and decisions (labels blurred for privacy)",
+        width: 1366,
+        height: 800,
+      },
+      {
+        src: mgReview,
+        alt: "MemoGraph review center showing a detected conflict between two extracted memories, with merge and keep options",
+        caption: "Review center: conflicting or duplicate memories wait for your decision",
+        width: 1366,
+        height: 800,
+      },
+      {
+        src: mgRecord,
+        alt: "MemoGraph recording screen with audio source, local Whisper engine and English or Hindi language options",
+        caption: "Recording runs locally with whisper.cpp, in English, Hindi or both",
+        width: 1366,
+        height: 800,
+      },
+    ],
+    screensNote: "Captured from the Windows build for the project report.",
     github: "https://github.com/rajath-hk/MemoGraph",
-    accent: "#45E0EE",
+    accent: "#3EE7F4",
   },
   {
     slug: "campusquiz",
@@ -130,8 +170,9 @@ export const projects: Project[] = [
         height: 900,
       },
     ],
+    screensNote: "Captured from the running application with test data.",
     githubNote: "Source is private while the department pilot is prepared.",
-    accent: "#3D6BFF",
+    accent: "#4D7CFF",
   },
   {
     slug: "virtual-programming-lab",
@@ -166,9 +207,32 @@ export const projects: Project[] = [
       "Credentials authentication with NextAuth.js; students sign in with their roll number",
       "Server-sent events for the live admin analytics view",
     ],
-    screenshots: [],
+    screenshots: [
+      {
+        src: vplEditor,
+        alt: "Student view of a Python networking question beside the Monaco code editor, with a notice that a tab switch was logged",
+        caption: "Student workspace: the question, the editor, and a logged tab switch",
+        width: 1440,
+        height: 900,
+      },
+      {
+        src: vplQuestions,
+        alt: "Teacher view of the Network Simulation program listing its questions with difficulty, starter code and submission counts",
+        caption: "Teachers manage each program's questions, starter code and bulk uploads",
+        width: 1440,
+        height: 900,
+      },
+      {
+        src: vplDashboard,
+        alt: "Teacher dashboard with counts of programs, questions, submissions and students",
+        caption: "Teacher dashboard",
+        width: 1440,
+        height: 900,
+      },
+    ],
+    screensNote: "Captured from the running app with its own demo seed data.",
     github: "https://github.com/rajath-hk/lab-program",
-    accent: "#8B5CF6",
+    accent: "#A06BFF",
   },
 ];
 

@@ -1,13 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#070A13"/>
-  <g stroke="#45E0EE" stroke-width="3" stroke-linecap="round">
-    <line x1="18" y1="44" x2="32" y2="18"/>
-    <line x1="32" y1="18" x2="46" y2="44"/>
-    <line x1="18" y1="44" x2="46" y2="44"/>
-    <line x1="32" y1="18" x2="32" y2="34" stroke="#8B5CF6"/>
-  </g>
-  <circle cx="32" cy="18" r="6" fill="#E7EBF3"/>
-  <circle cx="18" cy="44" r="6" fill="#3D6BFF"/>
-  <circle cx="46" cy="44" r="6" fill="#8B5CF6"/>
-  <circle cx="32" cy="34" r="3.5" fill="#45E0EE"/>
+  <rect width="64" height="64" rx="14" fill="#05070F"/>
+  <text x="32" y="42" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700" letter-spacing="-1" fill="#EEF2FA">RH</text>
 </svg>

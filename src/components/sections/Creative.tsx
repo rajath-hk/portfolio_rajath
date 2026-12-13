@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { SignalTrace } from "@/components/ui-kit/SignalTrace";
 import { X } from "lucide-react";
 import { creativeWorks, disciplines, type CreativeWork, type DisciplineId } from "@/data/creative";
 import { experience } from "@/data/profile";
@@ -10,14 +11,21 @@ function Motif({ id }: { id: DisciplineId }) {
   switch (id) {
     case "video":
       return (
-        <div aria-hidden className="space-y-2">
-          {[["8%", "46%", "#3D6BFF"], ["20%", "30%", "#45E0EE"], ["4%", "70%", "#8B5CF6"]].map(([l, w, c], i) => (
-            <div key={i} className="relative h-5 rounded bg-white/[0.04]">
+        <div aria-hidden className="space-y-3">
+          {[
+            ["8%", "46%", "#4D7CFF"],
+            ["20%", "30%", "#3EE7F4"],
+            ["58%", "34%", "#3EE7F4"],
+            ["4%", "70%", "#A06BFF"],
+            ["30%", "22%", "#4D7CFF"],
+            ["62%", "30%", "#A06BFF"],
+          ].map(([l, w, c], i) => (
+            <div key={i} className="relative h-5 rounded bg-white/[0.04] md:h-9">
               <div className="absolute inset-y-0 rounded transition-transform duration-700 [transition-timing-function:var(--ease-out)] group-hover:translate-x-3" style={{ left: l, width: w, background: `${c}55`, borderLeft: `2px solid ${c}` }} />
             </div>
           ))}
           <div className="relative h-px bg-white/10">
-            <div className="absolute -top-2 left-[38%] h-5 w-px bg-cyan transition-[left] duration-1000 group-hover:left-[62%]" />
+            <div className="absolute -top-[18rem] left-[38%] hidden h-[18.5rem] w-px bg-cyan/80 transition-[left] duration-1000 group-hover:left-[62%] md:block" />
           </div>
         </div>
       );
@@ -47,7 +55,7 @@ function Motif({ id }: { id: DisciplineId }) {
         <div aria-hidden className="flex items-end gap-4">
           <span className="font-display text-6xl font-bold leading-none text-paper/90 transition-[font-variation-settings] duration-700 [font-variation-settings:'wdth'_75] group-hover:[font-variation-settings:'wdth'_100]">Aa</span>
           <div className="flex gap-1.5 pb-2">
-            {["#45E0EE", "#3D6BFF", "#8B5CF6", "#E7EBF3"].map((c) => (
+            {["#3EE7F4", "#4D7CFF", "#A06BFF", "#EEF2FA"].map((c) => (
               <span key={c} className="h-6 w-6 rounded-full" style={{ background: c }} />
             ))}
           </div>
@@ -145,12 +153,13 @@ export default function Creative() {
 
   return (
     <section ref={root} id="creative" aria-labelledby="creative-title" className="section-pad relative border-t border-white/[0.06]">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[60%] bg-[radial-gradient(ellipse_at_80%_0%,rgba(139,92,246,0.12),transparent_60%)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[60%] bg-[radial-gradient(ellipse_at_80%_0%,rgba(160,107,255,0.12),transparent_60%)]" />
       <div className="container relative">
         <div className="grid gap-8 lg:grid-cols-12">
           <h2 id="creative-title" className="font-display text-display-lg font-semibold lg:col-span-7" data-reveal>
             Beyond code
-          </h2>
+              <SignalTrace />
+            </h2>
           <p className="max-w-[32rem] self-end text-lg text-paper/70 lg:col-span-5" data-reveal>
             Editing, motion and design came before programming, and they still feed into it. This is the studio side of my
             work.

@@ -1,11 +1,12 @@
-import { useLayoutEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { SignalTrace } from "@/components/ui-kit/SignalTrace";
 import { ArrowUpRight, Github } from "lucide-react";
 import { archive, projects } from "@/data/projects";
 import { profile } from "@/data/profile";
 import { BrowserFrame, PipelineDiagram, StackList, StatusBadge } from "@/components/projects/ProjectBits";
 import { TiltCard } from "@/components/ui-kit/TiltCard";
 import { gsap, useReducedMotion, useReveal } from "@/lib/motion";
+import { ProjectLink } from "@/lib/transition";
 
 const [memograph, campusquiz, vpl] = projects;
 
@@ -21,13 +22,16 @@ function pipelineTimeline(scope: Element, axis: "x" | "y") {
 }
 
 function FeaturedMemoGraph() {
+  const askShot = memograph.screenshots[0];
   return (
-    <div data-featured className="relative flex flex-col justify-center py-20 lg:min-h-[100svh] lg:py-16">
+    <div data-featured data-project-card className="relative flex flex-col justify-center py-20 lg:min-h-[100svh] lg:py-16">
       <div className="container">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
             <p className="text-sm text-cyan">Featured project</p>
-            <h3 className="mt-3 font-display text-display-lg font-bold">{memograph.title}</h3>
+            <h3 data-vt-title className="mt-3 font-display text-display-lg font-bold">
+              {memograph.title}
+            </h3>
             <p className="mt-5 text-xl text-paper/85">{memograph.tagline}</p>
             <p className="mt-4 text-paper/65">{memograph.summary}</p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -37,9 +41,9 @@ function FeaturedMemoGraph() {
               </span>
             </div>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to={`/projects/${memograph.slug}`} className="btn btn-primary">
+              <ProjectLink to={`/projects/${memograph.slug}`} className="btn btn-primary">
                 Read the case study
-              </Link>
+              </ProjectLink>
               {memograph.github && (
                 <a href={memograph.github} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
                   <Github className="h-4 w-4" aria-hidden /> Source code
@@ -49,9 +53,13 @@ function FeaturedMemoGraph() {
           </div>
 
           <div className="lg:col-span-7">
+            {/* On large screens the card turns over (in 3D) from the pipeline to the real app once the pipeline has drawn. */}
+            <div data-flip className="relative [perspective:1800px]">
+              <div data-flip-inner className="relative [transform-style:preserve-3d]">
+                <div data-flip-front className="[backface-visibility:hidden]">
             <TiltCard className="rounded-3xl" max={4}>
               <div className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-panel/80 p-6 md:p-10">
-                <div aria-hidden className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(69,224,238,0.18),transparent)]" />
+                <div aria-hidden className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(62,231,244,0.18),transparent)]" />
                 <p className="text-sm text-haze">How MemoGraph works, all on your own machine</p>
                 <PipelineDiagram project={memograph} className="mt-10" />
                 <div className="mt-12 grid gap-4 border-t border-white/[0.06] pt-8 sm:grid-cols-3">
@@ -68,6 +76,23 @@ function FeaturedMemoGraph() {
                 </div>
               </div>
             </TiltCard>
+                </div>
+                <figure data-flip-back className="mt-6 flex flex-col [backface-visibility:hidden]">
+                  <BrowserFrame label="MemoGraph, Ask your archive" className="flex min-h-0 flex-1 flex-col">
+                    <img
+                      src={askShot.src}
+                      alt={askShot.alt}
+                      width={askShot.width}
+                      height={askShot.height}
+                      loading="lazy"
+                      decoding="async"
+                      className="block h-auto w-full min-h-0 flex-1 object-cover object-top"
+                    />
+                  </BrowserFrame>
+                  <figcaption className="mt-3 text-sm text-haze">{askShot.caption}</figcaption>
+                </figure>
+              </div>
+            </div>
             <StackList stack={memograph.stack} className="mt-6" />
           </div>
         </div>
@@ -77,7 +102,15 @@ function FeaturedMemoGraph() {
 }
 
 function RailPanel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <article className={`relative w-full shrink-0 lg:h-[min(640px,calc(100svh-8rem))] lg:w-[min(78vw,1080px)] ${className}`}>{children}</article>;
+  return (
+    <article
+      data-project-card
+      data-rail-panel
+      className={`relative w-[86vw] max-w-[560px] shrink-0 snap-center lg:h-[min(640px,calc(100svh-8rem))] lg:w-[min(78vw,1080px)] lg:max-w-none ${className}`}
+    >
+      {children}
+    </article>
+  );
 }
 
 function CampusQuizPanel() {
@@ -90,9 +123,11 @@ function CampusQuizPanel() {
             <div className="flex flex-wrap items-center gap-3">
               <StatusBadge status={campusquiz.status} />
             </div>
-            <h3 className="mt-5 font-display text-display-md font-bold">{campusquiz.title}</h3>
+            <h3 data-vt-title className="mt-5 font-display text-display-md font-bold">
+              {campusquiz.title}
+            </h3>
             <p className="mt-3 text-lg text-paper/85">{campusquiz.tagline}</p>
-            <ul className="mt-6 space-y-2 text-[0.95rem] text-paper/70">
+            <ul className="mt-6 hidden space-y-2 text-[0.95rem] text-paper/70 sm:block">
               {campusquiz.features.slice(3, 6).map((f) => (
                 <li key={f} className="flex gap-3">
                   <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-volt" aria-hidden />
@@ -102,9 +137,9 @@ function CampusQuizPanel() {
             </ul>
             <div className="mt-auto pt-8">
               <StackList stack={campusquiz.stack.slice(0, 6)} />
-              <Link to={`/projects/${campusquiz.slug}`} className="btn btn-ghost mt-6">
+              <ProjectLink to={`/projects/${campusquiz.slug}`} className="btn btn-ghost mt-6">
                 Read the case study
-              </Link>
+              </ProjectLink>
             </div>
           </div>
           <div className="relative min-h-[300px] lg:min-h-0">
@@ -126,21 +161,26 @@ function CampusQuizPanel() {
 }
 
 function VplPanel() {
+  const [vplEditor, vplTeacher] = vpl.screenshots;
   return (
     <RailPanel>
       <TiltCard className="h-full rounded-3xl" max={3}>
-        <div className="grid h-full gap-10 overflow-hidden rounded-3xl border border-white/[0.08] bg-panel/70 p-6 md:p-10 lg:grid-cols-[1fr_1fr]">
+        <div className="grid h-full gap-8 overflow-hidden rounded-3xl border border-white/[0.08] bg-panel/70 p-6 md:p-10 lg:grid-cols-[1fr_1.15fr]">
           <div className="flex flex-col">
             <StatusBadge status={vpl.status} className="self-start" />
-            <h3 className="mt-5 font-display text-display-md font-bold">{vpl.title}</h3>
+            <h3 data-vt-title className="mt-5 font-display text-display-md font-bold">
+              {vpl.title}
+            </h3>
             <p className="mt-3 text-lg text-paper/85">{vpl.tagline}</p>
-            <p className="mt-4 text-[0.95rem] text-paper/65">{vpl.summary}</p>
+            <p className="mt-4 text-[0.95rem] text-paper/65">
+              Monaco editor in the browser, code runs in Python, JavaScript, TypeScript, Java, C, C++, Rust and Go.
+            </p>
             <div className="mt-auto pt-8">
-              <StackList stack={vpl.stack.slice(0, 6)} />
+              <StackList stack={vpl.stack.slice(0, 4)} />
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link to={`/projects/${vpl.slug}`} className="btn btn-ghost">
+                <ProjectLink to={`/projects/${vpl.slug}`} className="btn btn-ghost">
                   Read the case study
-                </Link>
+                </ProjectLink>
                 {vpl.github && (
                   <a href={vpl.github} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
                     <Github className="h-4 w-4" aria-hidden /> Source
@@ -149,16 +189,67 @@ function VplPanel() {
               </div>
             </div>
           </div>
-          <div className="rounded-2xl border border-white/[0.06] bg-night/60 p-6">
-            <p className="text-sm text-haze">Assignment flow</p>
-            <PipelineDiagram project={vpl} orientation="vertical" className="mt-6" />
-            <p className="mt-8 border-t border-white/[0.06] pt-5 text-sm text-paper/60">
-              Runs Python, JavaScript, TypeScript, Java, C, C++, Rust and Go.
-            </p>
+          <div className="relative min-h-[200px] lg:min-h-0">
+            <figure data-img-reveal className="relative z-10 [transform:translateZ(40px)]">
+              <BrowserFrame label="Student workspace">
+                <img src={vplEditor.src} alt={vplEditor.alt} width={vplEditor.width} height={vplEditor.height} loading="lazy" decoding="async" className="block h-auto w-full" />
+              </BrowserFrame>
+            </figure>
+            <figure data-img-reveal className="absolute -bottom-2 -right-4 z-20 hidden w-[62%] xl:block [transform:translateZ(80px)]">
+              <BrowserFrame label="Teacher view">
+                <img src={vplTeacher.src} alt={vplTeacher.alt} width={vplTeacher.width} height={vplTeacher.height} loading="lazy" decoding="async" className="block h-auto w-full" />
+              </BrowserFrame>
+            </figure>
           </div>
         </div>
       </TiltCard>
     </RailPanel>
+  );
+}
+
+const RAIL_LABELS = [campusquiz.title, vpl.title, "Earlier work"];
+
+/** Position dots for the swipeable project carousel on small screens. */
+function RailDots() {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    const track = document.querySelector<HTMLElement>("[data-track]");
+    if (!track) return;
+    const onScroll = () => {
+      const panels = Array.from(track.querySelectorAll<HTMLElement>("[data-rail-panel]"));
+      const mid = track.scrollLeft + track.clientWidth / 2;
+      let best = 0;
+      panels.forEach((p, i) => {
+        if (Math.abs(p.offsetLeft + p.offsetWidth / 2 - mid) < Math.abs(panels[best].offsetLeft + panels[best].offsetWidth / 2 - mid)) best = i;
+      });
+      setActive(best);
+    };
+    track.addEventListener("scroll", onScroll, { passive: true });
+    return () => track.removeEventListener("scroll", onScroll);
+  }, []);
+  const show = (i: number) => {
+    const track = document.querySelector<HTMLElement>("[data-track]");
+    const panel = track?.querySelectorAll<HTMLElement>("[data-rail-panel]")[i];
+    if (track && panel) track.scrollTo({ left: panel.offsetLeft - (track.clientWidth - panel.offsetWidth) / 2, behavior: "smooth" });
+  };
+  return (
+    <div className="mt-6 flex justify-center gap-1 lg:hidden">
+      {RAIL_LABELS.map((label, i) => (
+        <button
+          key={label}
+          type="button"
+          onClick={() => show(i)}
+          aria-label={`Show ${label}`}
+          aria-current={active === i ? "true" : undefined}
+          className="grid h-11 w-11 place-items-center"
+        >
+          <span
+            aria-hidden
+            className={`block h-2 rounded-full transition-all duration-500 ${active === i ? "w-7 bg-cyan" : "w-2 bg-white/45"}`}
+          />
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -203,10 +294,18 @@ export default function Projects() {
     mm.add("(min-width: 1024px)", () => {
       const featured = el.querySelector("[data-featured]")!;
       const diagram = featured.querySelector("[role=figure]")!;
+      const inner = featured.querySelector("[data-flip-inner]")!;
+      const back = featured.querySelector("[data-flip-back]")!;
+      // Put the screenshot on the back of the card.
+      gsap.set(back, { position: "absolute", inset: 0, marginTop: 0, rotateY: 180 });
       const tl = pipelineTimeline(diagram, "x");
-      gsap.timeline({
-        scrollTrigger: { trigger: featured, start: "top top", end: "+=90%", pin: true, scrub: 0.6 },
-      }).add(tl);
+      gsap
+        .timeline({
+          scrollTrigger: { trigger: featured, start: "top top", end: "+=170%", pin: true, scrub: 0.6 },
+        })
+        .add(tl)
+        .to(inner, { rotateY: 180, duration: 0.9, ease: "power2.inOut" }, "+=0.2")
+        .to({}, { duration: 0.3 });
 
       const rail = el.querySelector<HTMLElement>("[data-rail]")!;
       const track = el.querySelector<HTMLElement>("[data-track]")!;
@@ -248,7 +347,8 @@ export default function Projects() {
         <div className="grid gap-8 lg:grid-cols-12">
           <h2 id="projects-title" className="font-display text-display-lg font-semibold lg:col-span-6" data-reveal>
             What I have built
-          </h2>
+              <SignalTrace />
+            </h2>
           <p className="max-w-[34rem] self-end text-lg text-paper/70 lg:col-span-5 lg:col-start-8" data-reveal>
             Three recent projects, each solving a problem I could see around me. Every claim here is checked against the
             project's own code and tests.
@@ -259,11 +359,16 @@ export default function Projects() {
       <FeaturedMemoGraph />
 
       <div data-rail className="relative overflow-hidden py-16 lg:flex lg:h-[100svh] lg:items-center lg:py-0">
-        <div data-track className="container flex flex-col gap-8 lg:w-max lg:max-w-none lg:flex-row lg:items-stretch lg:gap-10 lg:pl-[max(2.5rem,calc((100vw-1320px)/2+2.5rem))] lg:pr-[10vw]">
+        <div
+          data-track
+          aria-label="More projects"
+          className="flex snap-x snap-mandatory items-start gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none] sm:scroll-px-8 sm:px-8 lg:w-max lg:snap-none lg:items-stretch lg:gap-10 lg:overflow-visible lg:pb-0 lg:pl-[max(2.5rem,calc((100vw-1320px)/2+2.5rem))] lg:pr-[10vw] [&::-webkit-scrollbar]:hidden"
+        >
           <CampusQuizPanel />
           <VplPanel />
           <ArchivePanel />
         </div>
+        <RailDots />
       </div>
     </section>
   );

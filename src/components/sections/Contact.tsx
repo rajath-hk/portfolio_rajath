@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { Github, Linkedin, Mail, MapPin } from "lucide-react";
+import { SignalTrace } from "@/components/ui-kit/SignalTrace";
+import { Check, Copy, Github, Linkedin, Mail, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { profile } from "@/data/profile";
 import { useReveal } from "@/lib/motion";
@@ -43,7 +44,21 @@ export default function Contact() {
   const [data, setData] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<Partial<Fields>>({});
   const [status, setStatus] = useState<Status>("idle");
+  const [sentTo, setSentTo] = useState("");
+  const [copied, setCopied] = useState(false);
+  const another = useRef<HTMLButtonElement>(null);
   useReveal(root);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      toast.success("Email address copied");
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Copy not available here", { description: `The address is ${profile.email}.` });
+    }
+  };
 
   const validate = (d: Fields) => {
     const e: Partial<Fields> = {};
@@ -73,9 +88,10 @@ export default function Contact() {
         }),
       });
       if (!res.ok) throw new Error(`Form service responded ${res.status}`);
+      setSentTo(data.email.trim());
       setStatus("sent");
       setData(EMPTY);
-      toast.success("Message sent", { description: "Thanks for writing. I'll reply by email." });
+      window.setTimeout(() => another.current?.focus(), 50);
     } catch {
       setStatus("error");
       toast.error("Message not sent", { description: `Check your connection and try again, or email ${profile.email}.` });
@@ -92,11 +108,12 @@ export default function Contact() {
 
   return (
     <section ref={root} id="contact" aria-labelledby="contact-title" className="relative overflow-hidden border-t border-white/[0.06] pb-24 pt-24 md:pb-32 md:pt-36">
-      <div aria-hidden className="pointer-events-none absolute -bottom-1/2 left-1/2 h-[90vmax] w-[90vmax] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(61,107,255,0.16),transparent)]" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-1/2 left-1/2 h-[90vmax] w-[90vmax] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(77,124,255,0.16),transparent)]" />
       <div className="container relative">
         <h2 id="contact-title" className="font-display text-display-xl font-bold [font-variation-settings:'wdth'_88]" data-reveal>
           Let's connect
-        </h2>
+              <SignalTrace />
+            </h2>
 
         <div className="mt-16 grid gap-16 lg:grid-cols-12">
           <div className="lg:col-span-5" data-reveal>
@@ -105,16 +122,25 @@ export default function Contact() {
               above. If you'd like my resume, ask in your message and I'll send the latest version.
             </p>
             <ul className="mt-10 space-y-5">
-              <li>
-                <a href={`mailto:${profile.email}`} className="group flex items-center gap-4">
-                  <span className="grid h-11 w-11 place-items-center rounded-full border border-white/10 transition-colors group-hover:border-cyan/60">
+              <li className="flex items-center gap-3">
+                <a href={`mailto:${profile.email}`} className="group flex min-w-0 items-center gap-4">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/10 transition-colors group-hover:border-cyan/60">
                     <Mail className="h-[18px] w-[18px]" aria-hidden />
                   </span>
-                  <span>
+                  <span className="min-w-0">
                     <span className="block text-sm text-haze">Email</span>
                     <span className="link-underline break-all">{profile.email}</span>
                   </span>
                 </a>
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  aria-label={copied ? "Email address copied" : "Copy email address"}
+                  title="Copy email address"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-haze transition-colors hover:bg-white/5 hover:text-paper"
+                >
+                  {copied ? <Check className="h-4 w-4 text-cyan" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+                </button>
               </li>
               <li>
                 <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4">
@@ -150,7 +176,31 @@ export default function Contact() {
             </ul>
           </div>
 
-          <form onSubmit={onSubmit} noValidate className="space-y-6 lg:col-span-7" data-reveal aria-describedby="form-status">
+          <div className="lg:col-span-7" data-reveal>
+          {status === "sent" ? (
+            <div role="status" className="flex min-h-[420px] flex-col items-start justify-center rounded-3xl border border-white/[0.08] bg-panel/70 p-8 md:p-12">
+              <svg viewBox="0 0 64 64" className="sent-check h-16 w-16" aria-hidden>
+                <circle cx="32" cy="32" r="29" fill="none" stroke="url(#sent-grad)" strokeWidth="2.5" pathLength={1} className="sent-ring" />
+                <path d="M20 33 l8 8 l16 -18" fill="none" stroke="#EEF2FA" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" pathLength={1} className="sent-tick" />
+                <defs>
+                  <linearGradient id="sent-grad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor="#3EE7F4" />
+                    <stop offset="0.5" stopColor="#4D7CFF" />
+                    <stop offset="1" stopColor="#A06BFF" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <h3 className="mt-8 font-display text-display-md font-bold">Message sent</h3>
+              <p className="mt-4 max-w-[30rem] text-lg text-paper/75">
+                Thanks for writing. I read every message, and my reply will come by email to{" "}
+                <span className="text-paper [overflow-wrap:anywhere]">{sentTo}</span>.
+              </p>
+              <button ref={another} type="button" onClick={() => setStatus("idle")} className="btn btn-ghost mt-8">
+                Write another message
+              </button>
+            </div>
+          ) : (
+          <form onSubmit={onSubmit} noValidate className="space-y-6" aria-describedby="form-status">
             <div className="grid gap-6 sm:grid-cols-2">
               <Field id="name" label="Your name" error={errors.name}>
                 <input id="name" name="name" autoComplete="name" value={data.name} onChange={onChange} disabled={sending} aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} className={inputCls} />
@@ -176,11 +226,16 @@ export default function Contact() {
                 )}
               </button>
               <p id="form-status" role="status" aria-live="polite" className="text-sm">
-                {status === "sent" && <span className="text-cyan">Message sent. I'll reply by email.</span>}
-                {status === "error" && <span className="text-red-300">Message not sent. Try again or use the email link.</span>}
+                {status === "error" ? (
+                  <span className="text-red-300">Message not sent. Try again or use the email link.</span>
+                ) : (
+                  <span className="text-haze">I read every message and reply by email.</span>
+                )}
               </p>
             </div>
           </form>
+          )}
+          </div>
         </div>
       </div>
     </section>

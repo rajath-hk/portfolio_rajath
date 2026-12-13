@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
-import profileImage from "@/assets/profile.webp";
+import { SignalTrace } from "@/components/ui-kit/SignalTrace";
+import { PortraitStage } from "./PortraitStage";
 import { gsap, useReducedMotion, useReveal } from "@/lib/motion";
 import { profile } from "@/data/profile";
 
@@ -65,16 +66,6 @@ export default function About() {
           scrollTrigger: { trigger: line.current?.parentElement, start: "top 70%", end: "bottom 60%", scrub: true },
         },
       );
-      gsap.fromTo(
-        "[data-portrait]",
-        { clipPath: "inset(18% 12% 18% 12%)", scale: 1.15 },
-        {
-          clipPath: "inset(0% 0% 0% 0%)",
-          scale: 1,
-          ease: "none",
-          scrollTrigger: { trigger: "[data-portrait]", start: "top 90%", end: "top 35%", scrub: true },
-        },
-      );
     }, root);
     return () => ctx.revert();
   }, [reduced]);
@@ -87,27 +78,11 @@ export default function About() {
           <div className="lg:sticky lg:top-28">
             <h2 id="about-title" className="font-display text-display-md font-semibold" data-reveal>
               About
+              <SignalTrace />
             </h2>
-            <figure className="mt-8 max-w-[320px] overflow-hidden rounded-2xl border border-white/[0.06] bg-panel">
-              <div data-portrait className="relative aspect-[4/5] overflow-hidden">
-                <img
-                  src={profileImage}
-                  alt="Portrait of Rajath Hegde"
-                  width={640}
-                  height={1032}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover object-top grayscale contrast-[1.05]"
-                />
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-night/80 via-volt/10 to-violet/20 mix-blend-color" />
-              </div>
-              <figcaption className="flex items-center justify-between px-4 py-3 text-sm text-haze">
-                <span>{profile.location}</span>
-                <span className="flex items-center gap-2 text-paper/80">
-                  <span className="h-1.5 w-1.5 rounded-full bg-cyan" aria-hidden /> Open to roles
-                </span>
-              </figcaption>
-            </figure>
+            <div className="mt-10">
+              <PortraitStage />
+            </div>
           </div>
         </div>
 

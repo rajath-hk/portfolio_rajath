@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#070A13" />
+    <meta name="theme-color" content="#05070F" />
     <title>Rajath Hegde | Software Developer and MCA Student</title>
     <meta
       name="description"
@@ -55,9 +55,12 @@
 
     <!-- Enable reveal styles before first paint, unless the visitor prefers reduced motion. -->
     <script>
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        document.documentElement.classList.add("motion-ok");
-      }
+      (function () {
+        var stored = null;
+        try { stored = localStorage.getItem("rh-motion"); } catch (e) {}
+        var reduce = stored === "off" || (stored !== "on" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        document.documentElement.classList.add(reduce ? "motion-off" : "motion-ok");
+      })();
     </script>
 
     <!-- GitHub Pages SPA fallback: restore a deep link that 404.html redirected here. -->
@@ -79,9 +82,9 @@
 
   <body>
     <noscript>
-      <p style="font-family: sans-serif; padding: 2rem; color: #e7ebf3; background: #070a13">
+      <p style="font-family: sans-serif; padding: 2rem; color: #eef2fa; background: #05070f">
         Rajath Hegde, software developer and MCA student. This site needs JavaScript. Find my work at
-        <a href="https://github.com/rajath-hk" style="color: #45e0ee">github.com/rajath-hk</a>.
+        <a href="https://github.com/rajath-hk" style="color: #3ee7f4">github.com/rajath-hk</a>.
       </p>
     </noscript>
     <div id="root"></div>

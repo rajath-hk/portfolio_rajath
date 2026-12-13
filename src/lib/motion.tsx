@@ -9,16 +9,59 @@ export { gsap, ScrollTrigger };
 
 const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
 
-export const prefersReducedMotion = () =>
-  typeof window !== "undefined" && window.matchMedia(REDUCED_QUERY).matches;
+/* ------------------------------------------------------------------ */
+/* Motion preference                                                    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Visitors can switch animations off (or back on) from the nav. The choice is
+ * stored as "off" / "on" under MOTION_KEY; with no choice the system setting
+ * (prefers-reduced-motion) decides. index.html reads the same key before first
+ * paint, so there is no flash of animated content.
+ */
+export const MOTION_KEY = "rh-motion";
+const motionListeners = new Set<() => void>();
+
+function storedMotion(): "on" | "off" | null {
+  try {
+    const v = window.localStorage.getItem(MOTION_KEY);
+    return v === "on" || v === "off" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export const prefersReducedMotion = () => {
+  if (typeof window === "undefined") return false;
+  const stored = storedMotion();
+  if (stored) return stored === "off";
+  return window.matchMedia(REDUCED_QUERY).matches;
+};
+
+export function setMotionEnabled(on: boolean) {
+  try {
+    const systemReduced = window.matchMedia(REDUCED_QUERY).matches;
+    // Store only a choice that differs from the system setting.
+    if (on === !systemReduced) window.localStorage.removeItem(MOTION_KEY);
+    else window.localStorage.setItem(MOTION_KEY, on ? "on" : "off");
+  } catch {
+    /* storage blocked: the change still applies to this visit */
+  }
+  document.documentElement.classList.toggle("motion-off", !on);
+  motionListeners.forEach((fn) => fn());
+}
 
 export function useReducedMotion() {
   const [reduced, setReduced] = useState(prefersReducedMotion);
   useEffect(() => {
     const mq = window.matchMedia(REDUCED_QUERY);
-    const onChange = () => setReduced(mq.matches);
+    const onChange = () => setReduced(prefersReducedMotion());
     mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    motionListeners.add(onChange);
+    return () => {
+      mq.removeEventListener("change", onChange);
+      motionListeners.delete(onChange);
+    };
   }, []);
   return reduced;
 }
@@ -62,6 +105,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
+    root.classList.toggle("motion-off", reduced);
     if (reduced) {
       root.classList.remove("motion-ok");
       return;
@@ -90,14 +134,14 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       if (typeof target === "string") {
         const el = document.getElementById(target);
         if (!el) return;
-        if (lenis) lenis.scrollTo(el, { offset: NAV_OFFSET, immediate: opts?.immediate });
+        if (lenis) lenis.scrollTo(el, { offset: NAV_OFFSET, immediate: opts?.immediate, force: true });
         else {
           const y = el.getBoundingClientRect().top + window.scrollY + NAV_OFFSET;
           window.scrollTo({ top: y, behavior: opts?.immediate || prefersReducedMotion() ? "auto" : "smooth" });
         }
         return;
       }
-      if (lenis) lenis.scrollTo(target, { immediate: opts?.immediate });
+      if (lenis) lenis.scrollTo(target, { immediate: opts?.immediate, force: true });
       else window.scrollTo({ top: target, behavior: opts?.immediate ? "auto" : "smooth" });
     },
     stop: () => lenisRef.current?.stop(),

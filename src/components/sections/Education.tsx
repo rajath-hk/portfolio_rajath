@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
+import { SignalTrace } from "@/components/ui-kit/SignalTrace";
 import { education, profile } from "@/data/profile";
 import { gsap, useReducedMotion, useReveal } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -20,8 +21,8 @@ export default function Education() {
       el.querySelectorAll<HTMLElement>("[data-edu-item]").forEach((item) => {
         gsap.fromTo(
           item.querySelector("[data-edu-dot]"),
-          { scale: 0.4, backgroundColor: "#070A13" },
-          { scale: 1, backgroundColor: "#45E0EE", ease: "back.out(2)", duration: 0.5, scrollTrigger: { trigger: item, start: "top 62%", toggleActions: "play none none reverse" } },
+          { scale: 0.4, backgroundColor: "#05070F" },
+          { scale: 1, backgroundColor: "#3EE7F4", ease: "back.out(2)", duration: 0.5, scrollTrigger: { trigger: item, start: "top 62%", toggleActions: "play none none reverse" } },
         );
       });
     }, el);
@@ -35,6 +36,7 @@ export default function Education() {
           <div className="lg:sticky lg:top-28">
             <h2 id="education-title" className="font-display text-display-lg font-semibold" data-reveal>
               Education
+              <SignalTrace />
             </h2>
             <p className="mt-6 max-w-[24rem] text-paper/70" data-reveal>
               From a science stream in Kundapura to a master's in computer applications in Bengaluru.

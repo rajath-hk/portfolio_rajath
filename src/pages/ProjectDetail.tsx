@@ -2,9 +2,12 @@ import { useLayoutEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Github } from "lucide-react";
 import { getProject, projects } from "@/data/projects";
-import { BrowserFrame, PipelineDiagram, StackList, StatusBadge } from "@/components/projects/ProjectBits";
+import { PipelineDiagram, StackList, StatusBadge } from "@/components/projects/ProjectBits";
+import { ScreenWalkthrough } from "@/components/projects/ScreenWalkthrough";
+import { usePageMotion } from "@/lib/pageMotion";
 import { gsap, useReducedMotion, useRefreshOnLoad, useReveal } from "@/lib/motion";
 import { usePageMeta } from "@/lib/meta";
+import { ProjectLink, consumeTransitionArrival } from "@/lib/transition";
 import NotFound from "./NotFound";
 
 export default function ProjectDetail() {
@@ -13,6 +16,7 @@ export default function ProjectDetail() {
   const root = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   useReveal(root);
+  usePageMotion();
   useRefreshOnLoad();
   usePageMeta({
     title: project ? `${project.title} | Rajath Hegde` : "Page not found | Rajath Hegde",
@@ -22,8 +26,10 @@ export default function ProjectDetail() {
   useLayoutEffect(() => {
     const el = root.current;
     if (!el || reduced || !project) return;
+    // Arriving through a view transition, the title has already morphed into place.
+    const morphed = consumeTransitionArrival();
     const ctx = gsap.context(() => {
-      gsap.from("[data-detail-title] > *", { yPercent: 110, duration: 1.2, ease: "expo.out", stagger: 0.08 });
+      if (!morphed) gsap.from("[data-detail-title] > *", { yPercent: 110, duration: 1.2, ease: "expo.out", stagger: 0.08 });
       gsap.from("[data-detail-fade]", { opacity: 0, y: 20, duration: 1, ease: "expo.out", delay: 0.3, stagger: 0.08 });
       el.querySelectorAll("[data-shot]").forEach((shot) => {
         gsap.fromTo(
@@ -46,7 +52,24 @@ export default function ProjectDetail() {
   const next = projects[(index + 1) % projects.length];
 
   return (
-    <article ref={root} className="pb-24 pt-28 md:pt-36">
+    <article
+      ref={root}
+      className="relative overflow-x-clip pb-24 pt-28 md:pt-36"
+      style={{ "--accent": project.accent } as React.CSSProperties}
+    >
+      {/* Ambient light in the project's own accent colour. */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div data-depth style={{ "--d": -30 } as React.CSSProperties} className="absolute -right-[20vw] -top-[25vh] h-[80vh] w-[80vw]">
+          <div
+            data-accent-glow
+            className="h-full w-full rounded-full opacity-[0.16] blur-[40px]"
+            style={{ background: "radial-gradient(closest-side, var(--accent), transparent)" }}
+          />
+        </div>
+        <div data-depth style={{ "--d": 20 } as React.CSSProperties} className="absolute -bottom-[30vh] -left-[25vw] h-[70vh] w-[70vw]">
+          <div className="h-full w-full rounded-full opacity-[0.08] blur-[40px]" style={{ background: "radial-gradient(closest-side, var(--accent), transparent)" }} />
+        </div>
+      </div>
       <div className="container">
         <Link to="/#projects" className="inline-flex items-center gap-2 text-sm text-haze transition-colors hover:text-paper">
           <ArrowLeft className="h-4 w-4" aria-hidden /> All projects
@@ -54,7 +77,11 @@ export default function ProjectDetail() {
 
         <header className="mt-10 grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <h1 data-detail-title className="overflow-hidden font-display text-display-xl font-bold [font-variation-settings:'wdth'_88]">
+            <h1
+              data-detail-title
+              style={{ viewTransitionName: "project-title" } as React.CSSProperties}
+              className="overflow-hidden font-display text-display-xl font-bold [font-variation-settings:'wdth'_88]"
+            >
               <span className="block">{project.title}</span>
             </h1>
             <p data-detail-fade className="mt-6 max-w-[40rem] text-xl text-paper/85 md:text-2xl">
@@ -121,21 +148,12 @@ export default function ProjectDetail() {
             <h2 id="shots-title" className="font-display text-2xl font-semibold" data-reveal>
               Screens
             </h2>
-            <p className="mt-2 text-sm text-haze" data-reveal>
-              Captured from the running application with test data.
-            </p>
-            <div className="mt-8 grid gap-10 md:grid-cols-2">
-              {project.screenshots.map((s, i) => (
-                <figure key={s.caption} className={i === 0 ? "md:row-span-2" : ""}>
-                  <div data-shot>
-                    <BrowserFrame label={project.title}>
-                      <img src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" decoding="async" className="block h-auto w-full" />
-                    </BrowserFrame>
-                  </div>
-                  <figcaption className="mt-3 text-sm text-haze">{s.caption}</figcaption>
-                </figure>
-              ))}
-            </div>
+            {project.screensNote && (
+              <p className="mt-2 text-sm text-haze" data-reveal>
+                {project.screensNote}
+              </p>
+            )}
+            <ScreenWalkthrough project={project} />
           </section>
         )}
 
@@ -168,16 +186,14 @@ export default function ProjectDetail() {
           </section>
         </div>
 
-        <Link
-          to={`/projects/${next.slug}`}
-          className="group mt-24 block border-t border-white/[0.06] pt-10"
-          data-reveal
-        >
-          <span className="text-sm text-haze">Next project</span>
-          <span className="mt-2 block font-display text-display-lg font-bold transition-colors duration-500 group-hover:text-cyan">
-            {next.title}
-          </span>
-        </Link>
+        <div data-project-card data-reveal className="mt-24 border-t border-white/[0.06] pt-10">
+          <ProjectLink to={`/projects/${next.slug}`} className="group block">
+            <span className="text-sm text-haze">Next project</span>
+            <span data-vt-title className="mt-2 block font-display text-display-lg font-bold transition-colors duration-500 group-hover:text-cyan">
+              {next.title}
+            </span>
+          </ProjectLink>
+        </div>
       </div>
     </article>
   );

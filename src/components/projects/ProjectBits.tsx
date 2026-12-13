@@ -52,7 +52,7 @@ export const PipelineDiagram = forwardRef<
           className={cn("h-full w-full bg-gradient-to-b from-cyan via-volt to-violet", horizontal ? "origin-top md:origin-left md:bg-gradient-to-r" : "origin-top")}
         />
       </div>
-      <ol className={cn("relative grid gap-7", horizontal ? "md:grid-cols-5 md:gap-3" : "")}>
+      <ol className={cn("relative grid", horizontal ? "gap-7 md:grid-cols-5 md:gap-3" : "gap-4")}>
         {project.pipeline.map((stage, i) => (
           <li key={stage.label} data-stage className={cn("relative pl-10", horizontal && "md:pl-0 md:text-center")}>
             <span
@@ -75,9 +75,9 @@ export const PipelineDiagram = forwardRef<
   );
 });
 
-export function BrowserFrame({ children, label }: { children: React.ReactNode; label: string }) {
+export function BrowserFrame({ children, label, className }: { children: React.ReactNode; label: string; className?: string }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-white/10 bg-panel shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)]">
+    <div className={cn("overflow-hidden rounded-xl border border-white/10 bg-panel shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)]", className)}>
       <div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-white/15" aria-hidden />
         <span className="h-2.5 w-2.5 rounded-full bg-white/15" aria-hidden />

@@ -4,6 +4,7 @@ import { Github, Linkedin } from "lucide-react";
 import { profile } from "@/data/profile";
 import { useSmoothScroll } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { MotionToggle } from "./MotionToggle";
 
 export const NAV_SECTIONS = [
   { id: "about", label: "About" },
@@ -83,6 +84,13 @@ export default function SiteNav() {
     };
   }, []);
 
+  // Let sticky bars elsewhere move up into the space the nav leaves when it hides.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("nav-hidden", hidden && !open);
+    return () => root.classList.remove("nav-hidden");
+  }, [hidden, open]);
+
   // Mobile menu: lock scroll, focus the first link, close on Escape.
   useEffect(() => {
     if (!open) return;
@@ -103,6 +111,8 @@ export default function SiteNav() {
     e.preventDefault();
     setOpen(false);
     if (isHome) {
+      // The open menu pauses smooth scrolling; resume it before scrolling to the section.
+      scroller.start();
       scroller.scrollTo(id);
       window.history.replaceState(null, "", `#${id}`);
     } else {
@@ -136,18 +146,8 @@ export default function SiteNav() {
         )}
       >
         <div className="container flex h-16 items-center justify-between md:h-[72px]">
-          <Link to="/" onClick={goHome} className="group flex items-center gap-3" aria-label="Rajath Hegde, back to top">
-            <svg viewBox="0 0 64 64" className="h-8 w-8 transition-transform duration-500 group-hover:rotate-[120deg]" aria-hidden>
-              <g stroke="#45E0EE" strokeWidth="3" strokeLinecap="round">
-                <line x1="18" y1="44" x2="32" y2="18" />
-                <line x1="32" y1="18" x2="46" y2="44" />
-                <line x1="18" y1="44" x2="46" y2="44" />
-              </g>
-              <circle cx="32" cy="18" r="6" fill="#E7EBF3" />
-              <circle cx="18" cy="44" r="6" fill="#3D6BFF" />
-              <circle cx="46" cy="44" r="6" fill="#8B5CF6" />
-            </svg>
-            <span className="font-display text-[1.05rem] font-semibold tracking-tight">Rajath Hegde</span>
+          <Link to="/" onClick={goHome} className="group flex items-center" aria-label="Rajath Hegde, back to top">
+            <span className="font-display text-[1.1rem] font-semibold tracking-tight transition-colors group-hover:text-cyan">Rajath Hegde</span>
           </Link>
 
           <nav aria-label="Sections" className="hidden lg:block">
@@ -178,6 +178,7 @@ export default function SiteNav() {
           </nav>
 
           <div className="hidden items-center gap-2 lg:flex">
+            <MotionToggle />
             <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" className="grid h-10 w-10 place-items-center rounded-full text-haze transition-colors hover:bg-white/5 hover:text-paper">
               <Github className="h-[18px] w-[18px]" />
             </a>
@@ -212,8 +213,9 @@ export default function SiteNav() {
         aria-modal="true"
         aria-label="Site menu"
         className={cn(
-          "fixed inset-0 z-40 flex flex-col bg-night/95 px-6 pb-10 pt-28 backdrop-blur-lg transition-[opacity,visibility] duration-500 lg:hidden",
-          open ? "visible opacity-100" : "invisible opacity-0",
+          "fixed inset-0 z-40 flex flex-col bg-night px-6 pb-10 pt-28 duration-500 lg:hidden",
+          // Visible at once on open so the first link can take focus; fade visibility only on close.
+          open ? "visible opacity-100 transition-opacity" : "invisible opacity-0 transition-[opacity,visibility]",
         )}
       >
         <nav aria-label="Sections" className="flex-1">
@@ -237,6 +239,7 @@ export default function SiteNav() {
             ))}
           </ul>
         </nav>
+        <MotionToggle variant="full" tabIndex={open ? 0 : -1} className="mb-3" />
         <div className="flex gap-3">
           <a href={profile.github} target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1} className="btn btn-ghost flex-1">
             <Github className="h-4 w-4" /> GitHub
