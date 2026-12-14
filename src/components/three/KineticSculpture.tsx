@@ -10,9 +10,9 @@ import { heroState } from "./heroState";
  * The same blades rearrange themselves for each chapter of the page:
  *
  *   0 hero      a twisted tower that turns with the pointer
- *   1 about     an architectural model of columns
+ *   1 about     a spiral staircase
  *   2 skills    a connected lattice of nodes
- *   3 projects  three floating device slabs
+ *   3 projects  a fanned deck of screens
  *   4 creative  a curved wall of frames
  *   5 contact   a calm ring
  *
@@ -27,17 +27,17 @@ const FORMATIONS = 6;
 
 /** Where the sculpture sits in each formation: x and y as fractions of the viewport, then scale and tilt. */
 const PLACEMENT = {
-  wide: { x: [0.22, 0.4, 0, -0.33, 0.33, 0.33], y: [0, -0.02, 0, 0.02, 0, 0.2] },
-  narrow: { x: [0, 0.3, 0, -0.26, 0.28, 0.3], y: [0, 0.08, 0, 0.1, 0.12, 0.34] },
-  scale: [1, 0.64, 0.8, 0.82, 0.7, 0.6],
-  pitch: [0.1, 0.52, 0.2, 0.06, 0.04, -0.42],
-  yaw: [0, 0.72, 0, -0.28, 0, 0.58],
+  wide: { x: [0.22, 0.35, 0.36, -0.23, 0.33, 0.33], y: [0, 0, 0.02, -0.38, 0, 0.2] },
+  narrow: { x: [0, 0.46, 0.44, 0.44, 0.44, 0.34], y: [0, 0.2, 0.2, 0.22, 0.14, 0.32] },
+  scale: [1, 0.72, 0.7, 0.62, 0.7, 0.6],
+  pitch: [0.1, 0.22, 0.2, 0.12, 0.04, -0.42],
+  yaw: [0, 0, 0, 0.35, 0, 0.58],
 };
 
-/** Material per formation: brushed silver, matte model, polished, graphite, silver, steel. */
+/** Material per formation: brushed silver, polished silver, polished, cool glass-silver, silver, steel. */
 const MATERIAL = {
-  color: ["#cfd2d6", "#b8bbc1", "#d5d7da", "#4b5058", "#d2d4d7", "#a9b7c9"].map((c) => new THREE.Color(c)),
-  roughness: [0.3, 0.5, 0.22, 0.16, 0.34, 0.22],
+  color: ["#cfd2d6", "#dfe1e4", "#d5d7da", "#c3cad4", "#d2d4d7", "#a9b7c9"].map((c) => new THREE.Color(c)),
+  roughness: [0.3, 0.24, 0.22, 0.16, 0.34, 0.22],
 };
 
 /** Small deterministic PRNG so the sculpture looks the same on every visit. */
@@ -75,17 +75,12 @@ function buildFormations(n: number) {
 
   const tower = range.map((i) => towerPose(i, n));
 
-  // Columns on a grid, taller towards the middle, like an architect's massing model.
-  const cols = 6;
-  const rows = Math.ceil(n / cols);
+  // A spiral staircase: blades fan out from a central axis as they climb, like an architect's stair model.
   const architecture = range.map((i) => {
-    const c = i % cols;
-    const r = Math.floor(i / cols);
-    const x = (c - (cols - 1) / 2) * 0.46;
-    const z = (r - (rows - 1) / 2) * 0.46;
-    const centre = 1 - Math.min(1, Math.hypot(x, z) / 1.6) * 0.55;
-    const h = 0.35 + 2.1 * centre * (0.45 + 0.55 * rand());
-    return pose(x, h / 2 - 1.2, z, 0, 0, 0, 0.3, h, 0.3);
+    const t = i / (n - 1);
+    const a = i * 0.42;
+    const r = 0.62;
+    return pose(Math.cos(a) * r, (t - 0.5) * 3, Math.sin(a) * r, 0, -a, 0, 1.15, 0.045, 0.32);
   });
 
   // Nodes spread evenly on a sphere.
@@ -98,18 +93,17 @@ function buildFormations(n: number) {
     return pose(Math.cos(th) * r * R, y * R, Math.sin(th) * r * R, rand() * 3, rand() * 3, rand() * 3, 0.17, 0.17, 0.17);
   });
 
-  // Three device-like slabs, each built from thin layered sheets.
-  const slabs = [
-    { x: -0.55, y: 0.2, z: -0.5, w: 2.3, h: 1.45, ry: 0.32 },
-    { x: 1.0, y: -0.25, z: 0.3, w: 1.1, h: 1.5, ry: -0.3 },
-    { x: 0.15, y: -0.6, z: 0.95, w: 0.56, h: 1.12, ry: -0.08 },
-  ];
+  // A fanned deck of screens, pivoting from one corner like cards held in a hand:
+  // each blade is a thin portrait panel, so the stack reads as layered app windows.
+  const cards = 6;
   const devices = range.map((i) => {
-    const s = slabs[i % 3];
-    const j = Math.floor(i / 3);
-    const back = j * 0.02;
-    const k = 1 - j * 0.012;
-    return pose(s.x - Math.sin(s.ry) * back, s.y, s.z - Math.cos(s.ry) * back, 0, s.ry, 0, s.w * k, s.h * k, 0.016);
+    const card = i % cards;
+    const layer = Math.floor(i / cards);
+    const t = card / (cards - 1) - 0.5;
+    const rz = -t * 1.35;
+    const arm = 1.05;
+    // Each card is a few sheets thick; the sheets step back slightly, giving it a machined edge.
+    return pose(-Math.sin(rz) * arm, -1.05 + Math.cos(rz) * arm + 0.35, t * 0.9 - layer * 0.022, 0, 0, rz, 0.92 - layer * 0.02, 1.36 - layer * 0.02, 0.014);
   });
 
   // A concave wall of frames: a small spatial gallery.
@@ -282,7 +276,8 @@ function Sculpture({ quality, animate, onSlow }: { quality: Quality; animate: bo
     const place = narrow ? PLACEMENT.narrow : PLACEMENT.wide;
     let x = lerpAt(place.x, stage) * vw;
     let y = lerpAt(place.y, stage) * vh;
-    let scale = lerpAt(PLACEMENT.scale, stage) * Math.min(1, vh / 5.4, vw / 8.5);
+    // Phones: after the hero the sculpture is larger and half off the right edge, framing the text column.
+    let scale = lerpAt(PLACEMENT.scale, stage) * (narrow ? Math.min(1, vh / 5.4, vw / 4.2) : Math.min(1, vh / 5.4, vw / 8.5));
     if (narrow) {
       // On phones the hero sculpture fits the free band above the name.
       const band = Math.max(heroState.bandBottom - heroState.bandTop, 0.22);

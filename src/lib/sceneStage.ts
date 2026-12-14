@@ -2,9 +2,14 @@ import { useLayoutEffect } from "react";
 import { STAGE_SECTIONS, heroState } from "@/components/three/heroState";
 import { ScrollTrigger, useReducedMotion } from "@/lib/motion";
 
-/** How visible the page-wide scene is in each chapter: full in the hero, a quiet backdrop behind reading. */
-const OPACITY = [1, 0.42, 0.42, 0.24, 0.36, 0.55];
-const OPACITY_REDUCED = [1, 0.12, 0.12, 0.12, 0.12, 0.12];
+/**
+ * How visible the scene is in each chapter. It floats above the page, so it
+ * stays clearly visible on wide screens and steps back on phones, where it
+ * would otherwise sit over the text column.
+ */
+const OPACITY = [1, 0.92, 0.95, 0.9, 0.9, 1];
+const OPACITY_NARROW = [1, 0.55, 0.6, 0.5, 0.5, 0.7];
+const OPACITY_REDUCED = [1, 0.25, 0.25, 0.25, 0.25, 0.25];
 
 /**
  * Drives the sculpture's formation from the page position. Each story section
@@ -18,7 +23,8 @@ export function useSceneStage() {
 
   useLayoutEffect(() => {
     const scene = document.querySelector<HTMLElement>("[data-scene]");
-    const levels = reduced ? OPACITY_REDUCED : OPACITY;
+    const narrow = window.matchMedia("(max-width: 900px)").matches;
+    const levels = reduced ? OPACITY_REDUCED : narrow ? OPACITY_NARROW : OPACITY;
     const progress = STAGE_SECTIONS.map(() => 0);
 
     const apply = () => {
