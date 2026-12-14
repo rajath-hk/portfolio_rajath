@@ -25,9 +25,9 @@ export default function Home() {
   return (
     <>
       <Ambient />
-      {/* One 3D scene for the whole page: it starts beside the name and changes formation in every chapter. */}
+      {/* One 3D scene for the whole page: it starts beside the name, travels with the visitor through the empty space beside the content, and changes formation in every chapter. */}
       {/* It floats above the content (below the nav and menus) and never takes clicks. */}
-      <div data-scene aria-hidden className="pointer-events-none fixed inset-0 z-30">
+      <div data-scene aria-hidden className="pointer-events-none fixed inset-0 z-30 transition-opacity duration-700 [transition-timing-function:var(--ease-out)]">
         <div data-scene-inner className="h-full w-full">
           <HeroVisual />
         </div>

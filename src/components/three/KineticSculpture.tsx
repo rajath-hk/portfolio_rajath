@@ -21,9 +21,9 @@ import { heroState } from "./heroState";
  * next with a slight delay along the stack, so each change reads as one
  * choreographed movement.
  *
- * In the hero the sculpture stands beside the name. Below it, the sculpture
- * lives in the measured gap between two chapters (heroState.bands) and
- * scrolls away with it, so it marks each chapter and never covers text.
+ * In the hero the sculpture stands beside the name. From there it travels the
+ * whole page, gliding into the largest empty area on screen
+ * (heroState.free), so it stays with the visitor without covering text.
  */
 
 type Pose = { p: THREE.Vector3; q: THREE.Quaternion; s: THREE.Vector3 };
@@ -40,18 +40,12 @@ const POSE = {
   yaw: [0, 0, 0.3, 0.35, 0, 0.58],
 };
 
-/** Size of each formation at scale 1, in scene units, used to fit it inside a chapter gap. */
+/** Size of each formation at scale 1, in scene units, used to fit it inside an empty area. */
 const EXTENT = {
   height: [3.4, 3.1, 3.0, 2.6, 2.6, 3.2],
   width: [2.2, 2.5, 3.0, 2.7, 2.6, 3.2],
 };
 
-/**
- * Centre and width of the sculpture's column below the hero, as fractions of
- * the viewport. Keep in step with sculptureColumn() in lib/sceneStage.
- */
-const BAND_X = { wide: 0.3, narrow: 0 };
-const BAND_W = { wide: 0.26, narrow: 0.86 };
 
 /**
  * Material per formation, all from the warm-silver family of the palette.
@@ -224,7 +218,7 @@ function Sculpture({ quality, animate, onSlow }: { quality: Quality; animate: bo
     }),
     [n],
   );
-  const smooth = useRef({ rx: 0, ry: 0, stage: 0, vel: 0, spin: 0, idle: 0, py: 0, ring: 0 });
+  const smooth = useRef({ rx: 0, ry: 0, stage: 0, vel: 0, spin: 0, idle: 0, py: 0, ring: 0, x: 0, y: 0, sc: 1, placed: false });
 
   useFrame((state, delta) => {
     const pf = perf.current;
@@ -284,46 +278,46 @@ function Sculpture({ quality, animate, onSlow }: { quality: Quality; animate: bo
       heroScale = Math.min((band * vh) / 3.9, (vw * 0.9) / 2.2, 0.95);
     }
 
-    // Below the hero: the chapter gap nearest the middle of the screen. While the
-    // first chapter arrives, the sculpture glides from the hero into its gap.
-    const bands = heroState.bands;
+    // Everywhere else: the largest empty area on screen, measured live (lib/sceneStage).
+    // Leaving the hero, the sculpture blends from its hero spot into that area.
+    const free = heroState.free;
     const px = vh / state.size.height; // scene units per CSS pixel
-    const scroll = window.scrollY;
-    let bandIndex = 1;
-    if (stage >= 1 && bands.length > 2) {
-      let best = Infinity;
-      for (let b = 1; b < bands.length; b++) {
-        const mid = (bands[b].top + bands[b].bottom) / 2 - scroll;
-        const d = Math.abs(mid - state.size.height / 2);
-        if (d < best) {
-          best = d;
-          bandIndex = b;
-        }
-      }
-    }
-    const band = bands[bandIndex];
     let x = heroX;
     let y = heroY;
     let scale = heroScale;
-    if (band) {
-      const mid = (band.top + band.bottom) / 2 - scroll;
-      const bandY = (state.size.height / 2 - mid) * px;
-      const bandX = (narrow ? BAND_X.narrow : BAND_X.wide) * vw;
-      // The formation being shown in that gap, so the size fits the shape that will settle there.
-      const shape = Math.min(bandIndex, FORMATIONS - 1);
+    if (free.width > 0) {
+      const mid = (free.top + free.bottom) / 2;
+      const freeY = (state.size.height / 2 - mid) * px;
+      const freeX = free.x * vw;
+      // Size for the larger of the two formations it is between, with room for the
+      // blades spreading out mid-change, so it never grows out of its empty area.
+      const lo = Math.min(Math.floor(stage), FORMATIONS - 1);
+      const hi = Math.min(lo + 1, FORMATIONS - 1);
+      const spread = 1 + 0.3 * Math.sin(clamp01(stage - lo) * Math.PI);
+      const tall = Math.max(EXTENT.height[lo], EXTENT.height[hi]) * spread;
+      const wide = Math.max(EXTENT.width[lo], EXTENT.width[hi]) * spread;
       const fit = Math.min(
-        ((band.bottom - band.top) * px * 0.9) / EXTENT.height[shape],
-        ((narrow ? BAND_W.narrow : BAND_W.wide) * vw) / EXTENT.width[shape],
-        0.62,
+        ((free.bottom - free.top) * px * 0.86) / tall,
+        (free.width * px * 0.95) / wide,
+        narrow ? 0.55 : 0.62,
       );
-      const w = smoothstep(clamp01(stage));
-      x = heroX + (bandX - heroX) * w;
-      y = heroY + (bandY - heroY) * w;
-      scale = heroScale + (Math.max(fit, 0.12) - heroScale) * w;
+      const w = smoothstep(clamp01(window.scrollY / (state.size.height * 0.5)));
+      x = heroX + (freeX - heroX) * w;
+      y = heroY + (freeY - heroY) * w;
+      scale = heroScale + (Math.max(fit, 0.1) - heroScale) * w;
     }
+    // Glide: a quick, soft follow, so the sculpture travels with the page instead of snapping.
+    const glide = animate && s.placed ? 1 - Math.pow(0.0006, dt) : 1;
+    s.x += (x - s.x) * glide;
+    s.y += (y - s.y) * glide;
+    s.sc += (scale - s.sc) * glide;
+    s.placed = true;
+    x = s.x;
+    y = s.y;
+    scale = s.sc;
     const settled = clamp01(stage);
     // Each change of formation pulls the sculpture back in depth, then forward again.
-    // Pointer drift is smaller once the sculpture sits in a chapter gap, so it stays inside the gap.
+    // Pointer drift is smaller after the hero, so the sculpture stays inside its empty area.
     const dip = Math.sin(f * Math.PI) * (stage < FORMATIONS - 1 ? 1 : 0);
     const drift = 1 - settled * 0.6;
     g.position.set(x + s.ry * 0.18 * drift, y - s.rx * 0.12 * drift + (animate ? Math.sin(t * 0.55) * 0.05 * drift : 0), -dip * 0.9);

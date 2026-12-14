@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef } from "react";
-import portrait from "@/assets/profile-cutout.webp";
+import portrait from "@/assets/profile.jpg";
 import { gsap, useReducedMotion } from "@/lib/motion";
 import { profile } from "@/data/profile";
 
 /**
- * Portrait as an editorial plate: the cut-out photo in soft monochrome,
- * standing in front of a drawn frame with dimension marks, like a figure on an
+ * Portrait as an editorial plate: the original photo, exactly as taken (no
+ * filters, tints or fades), in front of a drawn frame with dimension marks, like a figure on an
  * architectural drawing. Scroll opens a mask over it and draws the frame;
  * the layers sit at different depths, so the plate turns in 3D with the
  * pointer on desktop.
@@ -67,14 +67,6 @@ export function PortraitStage() {
           data-stage-tilt
           className="relative aspect-[4/5] transition-transform duration-700 [transform-style:preserve-3d] [transition-timing-function:var(--ease-out)]"
         >
-          {/* The plate: charcoal ground lit from above */}
-          <div
-            data-plate
-            className="absolute inset-0 overflow-hidden rounded-[2px] bg-panel [transform:translateZ(-30px)]"
-          >
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(242,240,235,0.14),transparent_65%)]" />
-            <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-night/80 to-transparent" />
-          </div>
 
           {/* Drawn frame with dimension marks */}
           <svg aria-hidden viewBox="0 0 400 500" className="absolute inset-0 h-full w-full overflow-visible text-paper [transform:translateZ(-10px)]" fill="none">
@@ -87,17 +79,17 @@ export function PortraitStage() {
             <circle data-draw cx="200" cy="200" r="132" stroke="currentColor" strokeOpacity="0.08" />
           </svg>
 
-          {/* The portrait */}
-          <div data-plate className="absolute inset-0 overflow-hidden [transform:translateZ(30px)]">
+          {/* The portrait: the original photo, unfiltered */}
+          <div data-plate className="absolute inset-0 overflow-hidden rounded-[2px] [transform:translateZ(30px)]">
             <img
               data-portrait
               src={portrait}
               alt="Portrait of Rajath Hegde"
-              width={640}
-              height={1032}
+              width={768}
+              height={1239}
               loading="lazy"
               decoding="async"
-              className="absolute inset-x-[4%] bottom-0 top-[4%] h-[96%] w-[92%] object-contain object-bottom [filter:grayscale(1)_contrast(1.08)_brightness(0.98)_drop-shadow(0_24px_40px_rgba(0,0,0,0.55))] [mask-image:linear-gradient(to_bottom,black_72%,transparent)]"
+              className="absolute inset-0 h-full w-full object-cover object-top"
             />
           </div>
         </div>
