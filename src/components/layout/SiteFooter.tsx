@@ -3,7 +3,7 @@ import { profile } from "@/data/profile";
 
 export default function SiteFooter() {
   return (
-    <footer className="border-t border-white/[0.06]">
+    <footer className="border-t border-paper/[0.06]">
       <div className="container flex flex-col gap-6 py-10 text-sm text-haze md:flex-row md:items-center md:justify-between">
         <p>
           © {new Date().getFullYear()} {profile.name}. Built with React, Three.js and GSAP.

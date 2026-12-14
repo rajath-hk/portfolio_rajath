@@ -43,7 +43,7 @@ export function MotionToggle({
       aria-label={label}
       title={label}
       className={cn(
-        "grid h-10 w-10 place-items-center rounded-full text-haze transition-colors hover:bg-white/5 hover:text-paper",
+        "grid h-10 w-10 place-items-center rounded-full text-haze transition-colors hover:bg-paper/5 hover:text-paper",
         className,
       )}
     >

@@ -6,9 +6,9 @@
 
 export const profile = {
   name: "Rajath Hegde",
-  role: "Software Developer | MCA Student",
+  role: "Software Developer",
   intro:
-    "Building practical software, exploring modern technologies, and turning ideas into working applications.",
+    "I build practical digital experiences through software engineering, thoughtful design, and continuous experimentation.",
   location: "Bengaluru, Karnataka",
   email: "rajathhegde71@gmail.com",
   github: "https://github.com/rajath-hk",

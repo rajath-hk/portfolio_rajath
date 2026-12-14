@@ -13,19 +13,19 @@ function Motif({ id }: { id: DisciplineId }) {
       return (
         <div aria-hidden className="space-y-3">
           {[
-            ["8%", "46%", "#4D7CFF"],
-            ["20%", "30%", "#3EE7F4"],
-            ["58%", "34%", "#3EE7F4"],
-            ["4%", "70%", "#A06BFF"],
-            ["30%", "22%", "#4D7CFF"],
-            ["62%", "30%", "#A06BFF"],
+            ["8%", "46%", "#D5D7DA"],
+            ["20%", "30%", "#8FA8C8"],
+            ["58%", "34%", "#8FA8C8"],
+            ["4%", "70%", "#7C8696"],
+            ["30%", "22%", "#D5D7DA"],
+            ["62%", "30%", "#7C8696"],
           ].map(([l, w, c], i) => (
-            <div key={i} className="relative h-5 rounded bg-white/[0.04] md:h-9">
+            <div key={i} className="relative h-5 rounded bg-paper/[0.04] md:h-9">
               <div className="absolute inset-y-0 rounded transition-transform duration-700 [transition-timing-function:var(--ease-out)] group-hover:translate-x-3" style={{ left: l, width: w, background: `${c}55`, borderLeft: `2px solid ${c}` }} />
             </div>
           ))}
-          <div className="relative h-px bg-white/10">
-            <div className="absolute -top-[18rem] left-[38%] hidden h-[18.5rem] w-px bg-cyan/80 transition-[left] duration-1000 group-hover:left-[62%] md:block" />
+          <div className="relative h-px bg-paper/10">
+            <div className="absolute -top-[18rem] left-[38%] hidden h-[18.5rem] w-px bg-steel/80 transition-[left] duration-1000 group-hover:left-[62%] md:block" />
           </div>
         </div>
       );
@@ -33,9 +33,9 @@ function Motif({ id }: { id: DisciplineId }) {
       return (
         <div aria-hidden className="flex gap-1.5">
           {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="relative aspect-[3/4] flex-1 overflow-hidden rounded bg-white/[0.04]">
+            <div key={i} className="relative aspect-[3/4] flex-1 overflow-hidden rounded bg-paper/[0.04]">
               <div
-                className="absolute h-3 w-3 rounded-full bg-cyan transition-transform duration-700 group-hover:-translate-y-2"
+                className="absolute h-3 w-3 rounded-full bg-steel transition-transform duration-700 group-hover:-translate-y-2"
                 style={{ left: `${20 + i * 9}%`, bottom: `${15 + Math.sin(i / 1.6) * 45}%`, transitionDelay: `${i * 40}ms` }}
               />
             </div>
@@ -46,16 +46,16 @@ function Motif({ id }: { id: DisciplineId }) {
       return (
         <div aria-hidden className="flex h-16 items-end gap-[3px]">
           {[12, 20, 34, 52, 70, 64, 48, 58, 76, 88, 70, 44, 28, 18, 10].map((h, i) => (
-            <div key={i} className="flex-1 rounded-t-sm bg-gradient-to-t from-volt/40 to-cyan/70 transition-[height] duration-700 group-hover:h-[var(--h2)]" style={{ height: `${h}%`, ["--h2" as string]: `${Math.min(100, h * 1.15)}%` }} />
+            <div key={i} className="flex-1 rounded-t-sm bg-gradient-to-t from-paper/10 to-paper/45 transition-[height] duration-700 group-hover:h-[var(--h2)]" style={{ height: `${h}%`, ["--h2" as string]: `${Math.min(100, h * 1.15)}%` }} />
           ))}
         </div>
       );
     case "design":
       return (
         <div aria-hidden className="flex items-end gap-4">
-          <span className="font-display text-6xl font-bold leading-none text-paper/90 transition-[font-variation-settings] duration-700 [font-variation-settings:'wdth'_75] group-hover:[font-variation-settings:'wdth'_100]">Aa</span>
+          <span className="font-display text-6xl font-bold leading-none text-paper/90 transition-[font-variation-settings] duration-700 group-hover:">Aa</span>
           <div className="flex gap-1.5 pb-2">
-            {["#3EE7F4", "#4D7CFF", "#A06BFF", "#EEF2FA"].map((c) => (
+            {["#8FA8C8", "#D5D7DA", "#7C8696", "#F5F5F2"].map((c) => (
               <span key={c} className="h-6 w-6 rounded-full" style={{ background: c }} />
             ))}
           </div>
@@ -65,7 +65,7 @@ function Motif({ id }: { id: DisciplineId }) {
       return (
         <div aria-hidden className="space-y-2.5">
           {["92%", "78%", "86%", "40%"].map((w, i) => (
-            <div key={i} className="h-1.5 rounded-full bg-white/10">
+            <div key={i} className="h-1.5 rounded-full bg-paper/10">
               <div className="h-full w-0 rounded-full bg-paper/50 transition-[width] duration-700 group-hover:w-[var(--w)]" style={{ ["--w" as string]: w, transitionDelay: `${i * 90}ms` }} />
             </div>
           ))}
@@ -97,7 +97,7 @@ function Lightbox({ work, onClose }: { work: CreativeWork; onClose: () => void }
   }, [onClose, scroller]);
   return (
     <div role="dialog" aria-modal="true" aria-label={work.title} className="fixed inset-0 z-[70] grid place-items-center bg-night/95 p-4 backdrop-blur-md md:p-10" onClick={onClose}>
-      <button ref={closeBtn} type="button" onClick={onClose} className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full border border-white/15" aria-label="Close preview">
+      <button ref={closeBtn} type="button" onClick={onClose} className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full border border-paper/15" aria-label="Close preview">
         <X className="h-5 w-5" />
       </button>
       <figure className="max-h-full w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
@@ -125,7 +125,7 @@ function Gallery() {
     <div className="mt-20">
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter work">
         {[{ id: "all" as const, title: "All" }, ...used].map((d) => (
-          <button key={d.id} type="button" aria-pressed={filter === d.id} onClick={() => setFilter(d.id)} className={cn("chip transition-colors", filter === d.id && "border-cyan text-cyan")}>
+          <button key={d.id} type="button" aria-pressed={filter === d.id} onClick={() => setFilter(d.id)} className={cn("chip transition-colors", filter === d.id && "border-paper bg-paper text-night")}>
             {d.title}
           </button>
         ))}
@@ -152,14 +152,18 @@ export default function Creative() {
   useReveal(root);
 
   return (
-    <section ref={root} id="creative" aria-labelledby="creative-title" className="section-pad relative border-t border-white/[0.06]">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[60%] bg-[radial-gradient(ellipse_at_80%_0%,rgba(160,107,255,0.12),transparent_60%)]" />
+    <section ref={root} id="creative" aria-labelledby="creative-title" className="section-pad relative border-t border-paper/[0.06]">
       <div className="container relative">
         <div className="grid gap-8 lg:grid-cols-12">
-          <h2 id="creative-title" className="font-display text-display-lg font-semibold lg:col-span-7" data-reveal>
-            Beyond code
+          <div className="lg:col-span-7">
+            <p className="kicker" data-reveal>
+              04 / Creative
+            </p>
+            <h2 id="creative-title" className="text-display-lg font-medium" data-reveal>
+              Beyond <span className="serif-accent">code</span>
               <SignalTrace />
             </h2>
+          </div>
           <p className="max-w-[32rem] self-end text-lg text-paper/70 lg:col-span-5" data-reveal>
             Editing, motion and design came before programming, and they still feed into it. This is the studio side of my
             work.
@@ -168,7 +172,7 @@ export default function Creative() {
 
         <ul className="mt-16 grid auto-rows-[minmax(220px,auto)] gap-4 md:grid-cols-12">
           {disciplines.map((d) => (
-            <li key={d.id} className={cn("group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/[0.07] bg-panel/60 p-7 transition-colors duration-500 hover:border-white/15 md:p-9", LAYOUT[d.id])} data-reveal>
+            <li key={d.id} className={cn("group relative flex flex-col justify-between overflow-hidden rounded-[20px] border border-paper/[0.07] bg-panel/95 p-7 transition-colors duration-500 hover:border-paper/15 md:p-9", LAYOUT[d.id])} data-reveal>
               <div className={cn(d.id === "video" && "md:pt-6")}>
                 <Motif id={d.id} />
               </div>
@@ -176,7 +180,7 @@ export default function Creative() {
                 <h3 className={cn("font-display font-semibold", d.id === "video" ? "text-3xl md:text-4xl" : "text-2xl")}>{d.title}</h3>
                 <p className="mt-3 max-w-[30rem] text-[0.95rem] text-paper/65">{d.description}</p>
                 {d.tools.length > 0 && (
-                  <p className="mt-4 text-sm text-haze transition-colors duration-300 group-hover:text-cyan">{d.tools.join(", ")}</p>
+                  <p className="mt-4 text-sm text-haze transition-colors duration-300 group-hover:text-steel">{d.tools.join(", ")}</p>
                 )}
               </div>
             </li>
@@ -185,9 +189,9 @@ export default function Creative() {
 
         <div className="mt-16 grid gap-6 md:grid-cols-2" data-reveal>
           {experience.map((x) => (
-            <div key={x.org} className="border-t border-white/10 pt-6">
+            <div key={x.org} className="border-t border-paper/10 pt-6">
               <p className="text-sm text-haze">{x.period}</p>
-              <h3 className="mt-1 font-display text-xl font-semibold">
+              <h3 className="mt-1 text-xl font-medium tracking-[-0.02em]">
                 {x.role}, {x.org}
               </h3>
               <p className="mt-2 max-w-[34rem] text-paper/65">{x.summary}</p>

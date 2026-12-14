@@ -10,20 +10,22 @@ import HeroVisual from "@/components/three/HeroVisual";
 import { useRefreshOnLoad } from "@/lib/motion";
 import { usePageMotion } from "@/lib/pageMotion";
 import { usePageMeta } from "@/lib/meta";
+import { useSceneStage } from "@/lib/sceneStage";
 
 export default function Home() {
   usePageMeta({
-    title: "Rajath Hegde | Software Developer and MCA Student",
+    title: "Rajath Hegde | Software Developer",
     description:
-      "Rajath Hegde, software developer and MCA student. Projects include MemoGraph, CampusQuiz and a Virtual Programming Lab.",
+      "Rajath Hegde, software developer and MCA student. I build practical digital experiences through software engineering, thoughtful design, and continuous experimentation.",
   });
   useRefreshOnLoad();
   usePageMotion();
+  useSceneStage();
 
   return (
     <>
       <Ambient />
-      {/* One 3D scene for the whole page: it starts beside the name and travels behind every section. */}
+      {/* One 3D scene for the whole page: it starts beside the name and changes formation in every chapter. */}
       <div data-scene aria-hidden className="pointer-events-none fixed inset-0 -z-10">
         <div data-scene-inner className="h-full w-full">
           <HeroVisual />

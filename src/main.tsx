@@ -19,12 +19,12 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, Error
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: "2rem", background: "#05070F", color: "#EEF2FA", fontFamily: "system-ui, sans-serif" }}>
+        <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: "2rem", background: "#08090B", color: "#F5F5F2", fontFamily: "system-ui, sans-serif" }}>
           <div style={{ maxWidth: 480 }}>
             <h1 style={{ fontSize: "1.75rem", marginBottom: "0.75rem" }}>This page failed to load</h1>
-            <p style={{ color: "#939DB8", lineHeight: 1.6 }}>
+            <p style={{ color: "#96999F", lineHeight: 1.6 }}>
               Reload the page to try again. You can also find my work at{" "}
-              <a href="https://github.com/rajath-hk" style={{ color: "#3EE7F4" }}>
+              <a href="https://github.com/rajath-hk" style={{ color: "#D5D7DA" }}>
                 github.com/rajath-hk
               </a>
               .

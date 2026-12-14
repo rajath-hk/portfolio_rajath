@@ -7,6 +7,9 @@ import { profile } from "@/data/profile";
 const STATEMENT =
   "I like software that holds up when real people use it: exams that save every answer, notes that never leave your laptop, and a lab that runs code in eight languages.";
 
+/** Words of the statement set in the editorial serif. */
+const ACCENT_WORDS = new Set(["real", "people", "offline,"]);
+
 /** Verified milestones, in order. */
 const journey = [
   {
@@ -76,8 +79,11 @@ export default function About() {
         {/* Sticky portrait column */}
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
-            <h2 id="about-title" className="font-display text-display-md font-semibold" data-reveal>
-              About
+            <p className="kicker" data-reveal>
+              01 / About
+            </p>
+            <h2 id="about-title" className="text-display-md font-medium" data-reveal>
+              A developer with <span className="serif-accent">an editor's eye</span>
               <SignalTrace />
             </h2>
             <div className="mt-10">
@@ -87,9 +93,9 @@ export default function About() {
         </div>
 
         <div className="lg:col-span-8 lg:pl-8">
-          <p ref={statement} className="font-display text-[clamp(1.7rem,3.3vw,2.75rem)] font-medium leading-[1.18] tracking-[-0.015em]">
+          <p ref={statement} className="text-[clamp(1.7rem,3.3vw,2.75rem)] font-normal leading-[1.16] tracking-[-0.035em]">
             {STATEMENT.split(" ").map((w, i) => (
-              <span key={i} data-word className="inline">
+              <span key={i} data-word className={ACCENT_WORDS.has(w) ? "serif-accent text-[1.08em]" : "inline"}>
                 {w}{" "}
               </span>
             ))}
@@ -110,19 +116,19 @@ export default function About() {
 
           {/* Journey timeline */}
           <div className="relative mt-20">
-            <h3 className="mb-10 font-display text-2xl font-semibold" data-reveal>
+            <h3 className="mb-10 text-2xl font-medium tracking-[-0.02em]" data-reveal>
               How I got here
             </h3>
             <div className="relative">
-              <div aria-hidden className="absolute bottom-2 left-[7px] top-2 w-px bg-white/10">
-                <div ref={line} className="h-full w-full origin-top bg-gradient-to-b from-cyan via-volt to-violet" />
+              <div aria-hidden className="absolute bottom-2 left-[7px] top-2 w-px bg-paper/10">
+                <div ref={line} className="h-full w-full origin-top bg-paper/60" />
               </div>
               <ol className="space-y-12">
                 {journey.map((step) => (
                   <li key={step.title} className="relative pl-12" data-reveal>
-                    <span aria-hidden className="absolute left-0 top-1.5 h-[15px] w-[15px] rounded-full border-2 border-cyan bg-night" />
-                    <p className="text-sm text-cyan">{step.when}</p>
-                    <h4 className="mt-1 font-display text-xl font-semibold">{step.title}</h4>
+                    <span aria-hidden className="absolute left-[3px] top-2 h-[9px] w-[9px] rotate-45 border border-paper/60 bg-night" />
+                    <p className="font-mono text-[0.75rem] uppercase tracking-[0.12em] text-haze">{step.when}</p>
+                    <h4 className="mt-2 text-xl font-medium tracking-[-0.02em]">{step.title}</h4>
                     <p className="mt-2 max-w-[36rem] text-paper/70">{step.text}</p>
                   </li>
                 ))}
@@ -133,7 +139,7 @@ export default function About() {
           {/* Interests */}
           <div className="mt-20 grid gap-10 md:grid-cols-2" data-reveal>
             <div>
-              <h3 className="font-display text-lg font-semibold">Technical interests</h3>
+              <h3 className="text-lg font-medium tracking-[-0.02em]">Technical interests</h3>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {interests.technical.map((i) => (
                   <li key={i} className="chip">
@@ -143,7 +149,7 @@ export default function About() {
               </ul>
             </div>
             <div>
-              <h3 className="font-display text-lg font-semibold">Away from the editor</h3>
+              <h3 className="text-lg font-medium tracking-[-0.02em]">Away from the editor</h3>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {interests.creative.map((i) => (
                   <li key={i} className="chip">

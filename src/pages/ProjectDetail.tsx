@@ -80,7 +80,7 @@ export default function ProjectDetail() {
             <h1
               data-detail-title
               style={{ viewTransitionName: "project-title" } as React.CSSProperties}
-              className="overflow-hidden font-display text-display-xl font-bold [font-variation-settings:'wdth'_88]"
+              className="overflow-hidden text-display-xl font-medium"
             >
               <span className="block">{project.title}</span>
             </h1>
@@ -116,9 +116,9 @@ export default function ProjectDetail() {
           </dl>
         </header>
 
-        <div className="mt-16 grid gap-12 border-t border-white/[0.06] pt-12 lg:grid-cols-12">
+        <div className="mt-16 grid gap-12 border-t border-paper/[0.06] pt-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <h2 className="font-display text-2xl font-semibold" data-reveal>
+            <h2 className="text-2xl font-medium tracking-[-0.02em]" data-reveal>
               Overview
             </h2>
             <p className="mt-4 text-lg text-paper/75" data-reveal>
@@ -129,23 +129,23 @@ export default function ProjectDetail() {
             </p>
           </div>
           <div className="lg:col-span-4 lg:col-start-9" data-reveal>
-            <h2 className="font-display text-lg font-semibold">Built with</h2>
+            <h2 className="text-lg font-medium tracking-[-0.02em]">Built with</h2>
             <StackList stack={project.stack} className="mt-4" />
           </div>
         </div>
 
         <section className="mt-20" aria-labelledby="arch-title">
-          <h2 id="arch-title" className="font-display text-2xl font-semibold" data-reveal>
+          <h2 id="arch-title" className="text-2xl font-medium tracking-[-0.02em]" data-reveal>
             How it works
           </h2>
-          <div className="mt-8 rounded-3xl border border-white/[0.07] bg-panel/60 p-6 md:p-10" data-reveal>
+          <div className="mt-8 rounded-3xl border border-paper/[0.07] bg-panel/60 p-6 md:p-10" data-reveal>
             <PipelineDiagram project={project} />
           </div>
         </section>
 
         {project.screenshots.length > 0 && (
           <section className="mt-20" aria-labelledby="shots-title">
-            <h2 id="shots-title" className="font-display text-2xl font-semibold" data-reveal>
+            <h2 id="shots-title" className="text-2xl font-medium tracking-[-0.02em]" data-reveal>
               Screens
             </h2>
             {project.screensNote && (
@@ -159,10 +159,10 @@ export default function ProjectDetail() {
 
         <div className="mt-20 grid gap-14 lg:grid-cols-2">
           <section aria-labelledby="features-title">
-            <h2 id="features-title" className="font-display text-2xl font-semibold" data-reveal>
+            <h2 id="features-title" className="text-2xl font-medium tracking-[-0.02em]" data-reveal>
               Key features
             </h2>
-            <ul className="mt-6 divide-y divide-white/[0.06] border-y border-white/[0.06]">
+            <ul className="mt-6 divide-y divide-white/[0.06] border-y border-paper/[0.06]">
               {project.features.map((f) => (
                 <li key={f} className="flex gap-4 py-4 text-paper/80" data-reveal>
                   <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: project.accent }} aria-hidden />
@@ -172,13 +172,13 @@ export default function ProjectDetail() {
             </ul>
           </section>
           <section aria-labelledby="eng-title">
-            <h2 id="eng-title" className="font-display text-2xl font-semibold" data-reveal>
+            <h2 id="eng-title" className="text-2xl font-medium tracking-[-0.02em]" data-reveal>
               Engineering notes
             </h2>
-            <ul className="mt-6 divide-y divide-white/[0.06] border-y border-white/[0.06]">
+            <ul className="mt-6 divide-y divide-white/[0.06] border-y border-paper/[0.06]">
               {project.engineering.map((f) => (
                 <li key={f} className="flex gap-4 py-4 text-paper/80" data-reveal>
-                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-white/30" aria-hidden />
+                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-paper/30" aria-hidden />
                   {f}
                 </li>
               ))}
@@ -186,10 +186,10 @@ export default function ProjectDetail() {
           </section>
         </div>
 
-        <div data-project-card data-reveal className="mt-24 border-t border-white/[0.06] pt-10">
+        <div data-project-card data-reveal className="mt-24 border-t border-paper/[0.06] pt-10">
           <ProjectLink to={`/projects/${next.slug}`} className="group block">
             <span className="text-sm text-haze">Next project</span>
-            <span data-vt-title className="mt-2 block font-display text-display-lg font-bold transition-colors duration-500 group-hover:text-cyan">
+            <span data-vt-title className="mt-2 block text-display-lg font-medium transition-colors duration-500 group-hover:text-steel">
               {next.title}
             </span>
           </ProjectLink>

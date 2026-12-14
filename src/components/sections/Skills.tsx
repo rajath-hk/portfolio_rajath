@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SignalTrace } from "@/components/ui-kit/SignalTrace";
+import { SkillSystem } from "./SkillSystem";
 import { Link } from "react-router-dom";
 import { skillGroups } from "@/data/skills";
 import { projects } from "@/data/projects";
-import { gsap, useMediaQuery, useReveal } from "@/lib/motion";
+import { gsap, useMediaQuery, useReducedMotion, useReveal } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const usedId = (group: string, name: string) => `${group}-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-used`;
@@ -17,7 +18,22 @@ export default function Skills() {
   const tabbed = !useMediaQuery("(min-width: 768px)");
   const [tab, setTab] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const reduced = useReducedMotion();
   useReveal(root);
+
+  // Mask transition: the light surface grows from an inset, rounded window to full bleed.
+  useLayoutEffect(() => {
+    const el = root.current?.querySelector("[data-skills-surface]");
+    if (!el || reduced) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { clipPath: "inset(0% 5% 0% 5% round 40px)" },
+        { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top 20%", scrub: true } },
+      );
+    });
+    return () => ctx.revert();
+  }, [reduced]);
 
   // A panel that was hidden could not run its scroll reveal: show it fully when its tab opens.
   useEffect(() => {
@@ -41,23 +57,32 @@ export default function Skills() {
   const dimmed = focus !== null;
 
   return (
-    <section ref={root} id="skills" aria-labelledby="skills-title" className="section-pad relative border-t border-white/[0.06]">
+    <section ref={root} id="skills" aria-labelledby="skills-title" className="relative">
+      {/* The light surface opens like a window as the section arrives. */}
+      <div data-skills-surface className="surface-light section-pad relative">
       <div className="container">
         <div className="grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <h2 id="skills-title" className="font-display text-display-lg font-semibold" data-reveal>
-              Technologies I work with
+          <div className="lg:col-span-6">
+            <p className="kicker" data-reveal>
+              02 / Skills
+            </p>
+            <h2 id="skills-title" className="text-display-lg font-medium" data-reveal>
+              A toolkit, <span className="serif-accent">wired</span> to real work
               <SignalTrace />
             </h2>
           </div>
-          <p className="max-w-[34rem] self-end text-lg text-paper/70 lg:col-span-6 lg:col-start-7" data-reveal>
-            No percentage bars. Point at a technology to see which projects use it, or at a project to see what it is built
-            with.
+          <p className="max-w-[34rem] self-end text-lg text-paper/70 lg:col-span-5 lg:col-start-8" data-reveal>
+            No percentage bars. Every line below is a technology used in a project's own code. Point at a group or a
+            project to trace its connections.
           </p>
         </div>
 
+        <div className="mt-16 md:mt-20" data-reveal="fade">
+          <SkillSystem />
+        </div>
+
         {/* Project legend: the other end of every connection */}
-        <div className="sticky-under-nav sticky z-10 -mx-5 mt-14 bg-night/85 px-5 py-3 md:py-4 backdrop-blur-md md:mx-0 md:rounded-2xl md:border md:border-white/[0.06] md:px-6" data-reveal="fade">
+        <div className="sticky-under-nav sticky z-10 -mx-5 mt-24 bg-night/85 px-5 py-3 md:py-4 backdrop-blur-md md:mx-0 md:rounded-2xl md:border md:border-paper/[0.06] md:px-6" data-reveal="fade">
           <ul className="-mx-5 flex items-center gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden" aria-label="Projects">
             <li className="mr-2 shrink-0 text-sm text-haze">Projects</li>
             {projects.map((p) => (
@@ -70,11 +95,11 @@ export default function Skills() {
                   onBlur={() => setFocus(null)}
                   className={cn(
                     "inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm transition-[border-color,background-color,opacity] md:min-h-[36px] duration-300",
-                    projectLit(p.slug) ? "border-transparent bg-white/10 text-paper" : "border-white/10 text-paper/80",
+                    projectLit(p.slug) ? "border-transparent bg-paper/10 text-paper" : "border-paper/10 text-paper/80",
                     dimmed && !projectLit(p.slug) && "opacity-50",
                   )}
                 >
-                  <span className="h-2 w-2 rounded-full" style={{ background: p.accent }} aria-hidden />
+                  <span className="h-2 w-2 rounded-full ring-1 ring-paper/25" style={{ background: p.accent }} aria-hidden />
                   {p.title}
                 </Link>
               </li>
@@ -98,7 +123,7 @@ export default function Skills() {
                 onKeyDown={(e) => onTabKey(e, i)}
                 className={cn(
                   "min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-4 text-sm transition-colors duration-300",
-                  tab === i ? "bg-paper text-night" : "border border-white/10 text-paper/80",
+                  tab === i ? "bg-paper text-night" : "border border-paper/10 text-paper/80",
                 )}
               >
                 {group.title}
@@ -121,13 +146,13 @@ export default function Skills() {
                   }
                 : {})}
             >
-              <h3 className={cn("font-display text-xl font-semibold", tabbed && "sr-only")}>{group.title}</h3>
+              <h3 className={cn("text-xl font-medium tracking-[-0.02em]", tabbed && "sr-only")}>{group.title}</h3>
               <p className="mt-2 text-[0.95rem] text-haze">{group.blurb}</p>
-              <ul className="mt-6 border-t border-white/[0.06]">
+              <ul className="mt-6 border-t border-paper/[0.06]">
                 {group.skills.map((skill) => {
                   const lit = focus?.kind === "skill" ? focus.name === skill.name : skillLit(skill.usedIn);
                   return (
-                    <li key={skill.name} className="border-b border-white/[0.06]">
+                    <li key={skill.name} className="border-b border-paper/[0.06]">
                       <button
                         type="button"
                         onMouseEnter={() => setFocus({ kind: "skill", name: skill.name, usedIn: skill.usedIn ?? [] })}
@@ -145,7 +170,7 @@ export default function Skills() {
                         <span className="flex items-center gap-1.5" aria-hidden>
                           {projects.map((p) =>
                             skill.usedIn?.includes(p.slug) ? (
-                              <span key={p.slug} className="h-1.5 w-1.5 rounded-full" style={{ background: p.accent }} />
+                              <span key={p.slug} className="h-1.5 w-1.5 rounded-full ring-1 ring-paper/25" style={{ background: p.accent }} />
                             ) : null,
                           )}
                         </span>
@@ -162,6 +187,7 @@ export default function Skills() {
             </div>
           ))}
         </div>
+      </div>
       </div>
     </section>
   );

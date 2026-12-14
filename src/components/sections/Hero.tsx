@@ -1,11 +1,10 @@
 import { useLayoutEffect, useRef } from "react";
-import { Github, Linkedin } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { heroState } from "@/components/three/heroState";
 import { SplitText } from "@/components/ui-kit/SplitText";
-import { HubLabels } from "./HubLabels";
 import { profile } from "@/data/profile";
 import { useIntroReady } from "@/lib/intro";
-import { gsap, ScrollTrigger, useReducedMotion, useSmoothScroll } from "@/lib/motion";
+import { gsap, useReducedMotion, useSmoothScroll } from "@/lib/motion";
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -13,47 +12,17 @@ export default function Hero() {
   const reduced = useReducedMotion();
   const scroller = useSmoothScroll();
 
-  // Scroll progress drives the sculpture and a gentle parallax exit for the text.
+  // Leaving the hero: the name drifts up and loosens, the rest fades a little faster.
   useLayoutEffect(() => {
     const el = root.current;
-    if (!el) return;
+    if (!el || reduced) return;
     const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: el,
-        start: "top top",
-        end: "bottom top",
-        onUpdate: (self) => {
-          heroState.scroll = self.progress;
-        },
-      });
-      // The page-wide 3D scene dims once the hero has gone, so it sits behind the content.
-      // With reduced motion it stays still, so it fades further instead.
-      const scene = document.querySelector("[data-scene]");
-      if (scene) {
-        gsap.fromTo(
-          scene,
-          { opacity: 1 },
-          { opacity: reduced ? 0.12 : 0.3, ease: "none", scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: true } },
-        );
-      }
-      if (!reduced) {
-        gsap.to("[data-hero-copy]", {
-          yPercent: -18,
-          opacity: 0.15,
-          ease: "none",
-          scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: true },
-        });
-        gsap.to("[data-hero-dots]", {
-          yPercent: 25,
-          ease: "none",
-          scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: true },
-        });
-      }
+      const st = { trigger: el, start: "top top", end: "bottom top", scrub: true };
+      gsap.to("[data-hero-name]", { yPercent: -30, scale: 0.94, opacity: 0.1, transformOrigin: "0% 100%", ease: "none", scrollTrigger: st });
+      gsap.to("[data-hero-rest]", { yPercent: -40, opacity: 0, ease: "none", scrollTrigger: { ...st, end: "60% top" } });
+      gsap.to("[data-hero-bar]", { opacity: 0, ease: "none", scrollTrigger: { ...st, end: "25% top" } });
     }, el);
-    return () => {
-      ctx.revert();
-      heroState.scroll = 0;
-    };
+    return () => ctx.revert();
   }, [reduced]);
 
   // Tell the 3D scene how much room there is above the text on narrow screens.
@@ -77,83 +46,85 @@ export default function Hero() {
     const el = root.current;
     if (!el || reduced) return;
     const ctx = gsap.context(() => {
-      gsap.set(".split-char", { yPercent: 115 });
-      gsap.set("[data-hero-fade]", { opacity: 0, y: 18 });
+      gsap.set(".split-char", { yPercent: 118 });
+      gsap.set("[data-hero-fade]", { opacity: 0, y: 16 });
+      gsap.set("[data-hero-rule]", { scaleX: 0 });
     }, el);
     const scene = document.querySelector("[data-scene-inner]");
-    if (scene) ctx.add(() => gsap.set(scene, { opacity: 0, scale: 0.92 }));
+    if (scene) ctx.add(() => gsap.set(scene, { opacity: 0, scale: 0.94 }));
     if (!ready) return () => ctx.revert();
     ctx.add(() => {
       const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-      tl.to(".split-char", { yPercent: 0, duration: 1.3, stagger: 0.035 })
-        .to(scene ?? [], { opacity: 1, scale: 1, duration: 1.8 }, 0.1)
-        .to("[data-hero-fade]", { opacity: 1, y: 0, duration: 1, stagger: 0.09 }, 0.45);
+      tl.to(".split-char", { yPercent: 0, duration: 1.4, stagger: 0.03 })
+        .to(scene ?? [], { opacity: 1, scale: 1, duration: 2.2 }, 0.15)
+        .to("[data-hero-rule]", { scaleX: 1, duration: 1.6, ease: "expo.inOut" }, 0.3)
+        .to("[data-hero-fade]", { opacity: 1, y: 0, duration: 1.1, stagger: 0.08 }, 0.55);
     });
     return () => ctx.revert();
   }, [ready, reduced]);
 
+  const toSection = (id: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    scroller.scrollTo(id);
+  };
+
   return (
-    <section ref={root} id="top" aria-label="Introduction" className="relative isolate flex min-h-[100svh] items-end overflow-hidden pb-14 pt-28 md:items-center [@media(max-height:720px)]:pb-8 md:pb-0">
-      {/* Ambient background */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-20">
-        <div
-          data-hero-dots
-          className="absolute inset-0 opacity-[0.35] [background-image:radial-gradient(rgba(238,242,250,0.16)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_at_70%_45%,black,transparent_70%)]"
-        />
-      </div>
-
-      {/* The 3D centrepiece is the page-wide scene mounted in Home; these are its clickable hubs. */}
-      <HubLabels />
-
+    <section
+      ref={root}
+      id="top"
+      aria-label="Introduction"
+      className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden pb-8 pt-28 md:pb-10"
+    >
       <div className="container">
-        <div data-hero-copy className="max-w-[46rem]">
-          <p data-hero-fade className="mb-6 text-[0.95rem] font-medium text-cyan md:text-base [@media(max-height:720px)]:mb-3">
+        <div data-hero-copy className="max-w-[60rem]">
+          <p data-hero-fade className="kicker [@media(max-height:720px)]:mb-3">
             {profile.role}
           </p>
-          <h1 className="font-display text-display-xl font-bold [font-variation-settings:'wdth'_88]">
+          <h1 data-hero-name className="text-display-xl font-medium will-change-transform">
             <SplitText text="Rajath" className="block" />
-            <SplitText text="Hegde" className="block" />
+            <SplitText text="Hegde" className="block" charClassName="split-char text-metal" />
           </h1>
-          <p data-hero-fade className="mt-8 max-w-[34rem] text-lg leading-relaxed text-paper/75 md:text-xl [@media(max-height:720px)]:mt-5 [@media(max-height:720px)]:text-base">
-            {profile.intro}
-          </p>
-          <div data-hero-fade className="mt-10 grid grid-cols-2 gap-3 [@media(max-height:720px)]:mt-6 sm:flex sm:flex-wrap sm:items-center">
-            <a
-              href="#projects"
-              className="btn btn-primary col-span-2 sm:col-span-1"
-              onClick={(e) => {
-                e.preventDefault();
-                scroller.scrollTo("projects");
-              }}
+          <div data-hero-rest>
+            <p
+              data-hero-fade
+              className="mt-8 max-w-[31rem] text-lg leading-relaxed text-paper/65 md:mt-10 md:text-xl md:leading-relaxed [@media(max-height:720px)]:mt-5 [@media(max-height:720px)]:text-base"
             >
-              View projects
+              {profile.intro}
+            </p>
+            <div data-hero-fade className="mt-9 flex flex-wrap items-center gap-3 [@media(max-height:720px)]:mt-6">
+              <a href="#projects" className="btn btn-primary" onClick={toSection("projects")}>
+                View selected work <ArrowRight className="arrow h-4 w-4" aria-hidden />
+              </a>
+              <a href="#contact" className="btn btn-ghost" onClick={toSection("contact")}>
+                Get in touch
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer bar of the opening scene: location, scroll cue, availability. */}
+        <div data-hero-bar className="mt-12 md:mt-16 [@media(max-height:720px)]:mt-8">
+          <div data-hero-rule className="h-px origin-left bg-paper/15" />
+          <div className="mt-4 grid grid-cols-2 items-center font-mono text-[0.72rem] uppercase tracking-[0.14em] text-haze md:grid-cols-3">
+            <span data-hero-fade>{profile.location}</span>
+            <a
+              href="#about"
+              data-hero-fade
+              onClick={toSection("about")}
+              className="group hidden items-center justify-center gap-3 transition-colors hover:text-paper md:flex"
+            >
+              <span className="relative block h-8 w-px overflow-hidden bg-paper/15" aria-hidden>
+                <span className="absolute inset-x-0 top-0 h-1/3 bg-paper motion-safe:animate-[cue-travel_2.2s_var(--ease-in-out)_infinite]" />
+              </span>
+              Scroll
             </a>
-            <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-              <Github className="h-4 w-4" aria-hidden /> GitHub
-            </a>
-            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-              <Linkedin className="h-4 w-4" aria-hidden /> LinkedIn
-            </a>
+            <span data-hero-fade className="flex items-center justify-end gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-steel" aria-hidden />
+              Open to roles
+            </span>
           </div>
         </div>
       </div>
-
-      {/* Scroll indicator */}
-      <a
-        href="#about"
-        data-hero-fade
-        onClick={(e) => {
-          e.preventDefault();
-          scroller.scrollTo("about");
-        }}
-        className="absolute bottom-8 right-6 hidden items-center gap-3 text-sm text-haze transition-colors hover:text-paper md:right-10 md:flex"
-      >
-        Scroll to explore
-        <svg aria-hidden viewBox="0 0 24 38" className="h-10 w-6" fill="none">
-          <rect x="1" y="1" width="22" height="36" rx="11" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.5" />
-          <circle cx="12" cy="10" r="2.5" fill="#3EE7F4" className="motion-safe:animate-[scroll-wheel_1.8s_var(--ease-out)_infinite]" />
-        </svg>
-      </a>
     </section>
   );
 }

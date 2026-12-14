@@ -28,8 +28,8 @@ function FeaturedMemoGraph() {
       <div className="container">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
-            <p className="text-sm text-cyan">Featured project</p>
-            <h3 data-vt-title className="mt-3 font-display text-display-lg font-bold">
+            <p className="kicker">Featured / 2026</p>
+            <h3 data-vt-title className="mt-3 text-display-lg font-medium">
               {memograph.title}
             </h3>
             <p className="mt-5 text-xl text-paper/85">{memograph.tagline}</p>
@@ -57,12 +57,12 @@ function FeaturedMemoGraph() {
             <div data-flip className="relative [perspective:1800px]">
               <div data-flip-inner className="relative [transform-style:preserve-3d]">
                 <div data-flip-front className="[backface-visibility:hidden]">
-            <TiltCard className="rounded-3xl" max={4}>
-              <div className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-panel/80 p-6 md:p-10">
-                <div aria-hidden className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(62,231,244,0.18),transparent)]" />
+            <TiltCard className="rounded-[20px]" max={4}>
+              <div className="relative overflow-hidden rounded-[20px] border border-paper/[0.08] bg-panel/80 p-6 md:p-10">
+                <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-paper/25 to-transparent" />
                 <p className="text-sm text-haze">How MemoGraph works, all on your own machine</p>
                 <PipelineDiagram project={memograph} className="mt-10" />
-                <div className="mt-12 grid gap-4 border-t border-white/[0.06] pt-8 sm:grid-cols-3">
+                <div className="mt-12 grid gap-4 border-t border-paper/[0.06] pt-8 sm:grid-cols-3">
                   {[
                     ["Local only", "No cloud calls, no telemetry"],
                     ["Cited answers", "Every answer links to its source"],
@@ -101,6 +101,51 @@ function FeaturedMemoGraph() {
   );
 }
 
+/**
+ * MemoGraph's knowledge graph as a full-width product shot. It starts as a
+ * small inset window and grows to the full frame while it scrolls past, the
+ * way a product page brings its hero image forward.
+ */
+function ProductShot() {
+  const shot = memograph.screenshots[1];
+  const root = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el || reduced) return;
+    const ctx = gsap.context(() => {
+      // Created before the pinned feature above it, so refresh after the pins have added their spacing.
+      const st = { trigger: el, start: "top bottom", end: "center center", scrub: true, refreshPriority: -1 };
+      gsap.fromTo("[data-shot-frame]", { scale: 0.72, clipPath: "inset(0% 0% 0% 0% round 28px)", y: 60 }, { scale: 1, clipPath: "inset(0% 0% 0% 0% round 14px)", y: 0, ease: "none", scrollTrigger: st });
+      gsap.fromTo("[data-shot-img]", { scale: 1.18 }, { scale: 1, ease: "none", scrollTrigger: st });
+      gsap.fromTo("[data-shot-caption] > *", { opacity: 0, y: 14 }, { opacity: 1, y: 0, stagger: 0.1, scrollTrigger: { trigger: el, start: "center 75%", toggleActions: "play none none reverse", refreshPriority: -1 } });
+    }, el);
+    return () => ctx.revert();
+  }, [reduced]);
+  return (
+    <div ref={root} className="container pb-20 lg:pb-28">
+      <figure>
+        <div data-shot-frame className="overflow-hidden rounded-[14px] border border-paper/10 bg-panel shadow-[0_60px_120px_-40px_rgba(0,0,0,0.9)] will-change-transform">
+          <img
+            data-shot-img
+            src={shot.src}
+            alt={shot.alt}
+            width={shot.width}
+            height={shot.height}
+            loading="lazy"
+            decoding="async"
+            className="block h-auto w-full origin-center"
+          />
+        </div>
+        <figcaption data-shot-caption className="mt-6 flex flex-wrap items-baseline justify-between gap-3">
+          <span className="text-paper/80">{shot.caption}</span>
+          <span className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-haze">MemoGraph / Knowledge graph</span>
+        </figcaption>
+      </figure>
+    </div>
+  );
+}
+
 function RailPanel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
     <article
@@ -117,20 +162,20 @@ function CampusQuizPanel() {
   const [, hero, second] = campusquiz.screenshots;
   return (
     <RailPanel>
-      <TiltCard className="h-full rounded-3xl" max={3}>
-        <div className="grid h-full gap-8 overflow-hidden rounded-3xl border border-white/[0.08] bg-panel/70 p-6 md:p-10 lg:grid-cols-[1fr_1.15fr]">
+      <TiltCard className="h-full rounded-[20px]" max={3}>
+        <div className="grid h-full gap-8 overflow-hidden rounded-[20px] border border-paper/[0.08] bg-panel/80 backdrop-blur-[2px] p-6 md:p-10 lg:grid-cols-[1fr_1.15fr]">
           <div className="flex flex-col">
             <div className="flex flex-wrap items-center gap-3">
               <StatusBadge status={campusquiz.status} />
             </div>
-            <h3 data-vt-title className="mt-5 font-display text-display-md font-bold">
+            <h3 data-vt-title className="mt-5 text-display-md font-medium">
               {campusquiz.title}
             </h3>
             <p className="mt-3 text-lg text-paper/85">{campusquiz.tagline}</p>
             <ul className="mt-6 hidden space-y-2 text-[0.95rem] text-paper/70 sm:block">
               {campusquiz.features.slice(3, 6).map((f) => (
                 <li key={f} className="flex gap-3">
-                  <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-volt" aria-hidden />
+                  <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-silver" aria-hidden />
                   {f}
                 </li>
               ))}
@@ -164,11 +209,11 @@ function VplPanel() {
   const [vplEditor, vplTeacher] = vpl.screenshots;
   return (
     <RailPanel>
-      <TiltCard className="h-full rounded-3xl" max={3}>
-        <div className="grid h-full gap-8 overflow-hidden rounded-3xl border border-white/[0.08] bg-panel/70 p-6 md:p-10 lg:grid-cols-[1fr_1.15fr]">
+      <TiltCard className="h-full rounded-[20px]" max={3}>
+        <div className="grid h-full gap-8 overflow-hidden rounded-[20px] border border-paper/[0.08] bg-panel/80 backdrop-blur-[2px] p-6 md:p-10 lg:grid-cols-[1fr_1.15fr]">
           <div className="flex flex-col">
             <StatusBadge status={vpl.status} className="self-start" />
-            <h3 data-vt-title className="mt-5 font-display text-display-md font-bold">
+            <h3 data-vt-title className="mt-5 text-display-md font-medium">
               {vpl.title}
             </h3>
             <p className="mt-3 text-lg text-paper/85">{vpl.tagline}</p>
@@ -245,7 +290,7 @@ function RailDots() {
         >
           <span
             aria-hidden
-            className={`block h-2 rounded-full transition-all duration-500 ${active === i ? "w-7 bg-cyan" : "w-2 bg-white/45"}`}
+            className={`block h-2 rounded-full transition-all duration-500 ${active === i ? "w-7 bg-steel" : "w-2 bg-paper/45"}`}
           />
         </button>
       ))}
@@ -256,18 +301,18 @@ function RailDots() {
 function ArchivePanel() {
   return (
     <RailPanel className="lg:w-[min(60vw,760px)]">
-      <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-white/[0.08] p-6 md:p-10">
-        <h3 className="font-display text-2xl font-semibold">Earlier work</h3>
-        <ul className="mt-6 divide-y divide-white/[0.06] border-y border-white/[0.06]">
+      <div className="flex h-full flex-col overflow-hidden rounded-[20px] border border-paper/[0.08] p-6 md:p-10">
+        <h3 className="text-2xl font-medium tracking-[-0.02em]">Earlier work</h3>
+        <ul className="mt-6 divide-y divide-white/[0.06] border-y border-paper/[0.06]">
           {archive.map((a) => (
             <li key={a.title}>
               <a href={a.github} target="_blank" rel="noopener noreferrer" className="group flex items-start justify-between gap-6 py-5">
                 <span>
-                  <span className="font-display text-lg font-semibold transition-colors group-hover:text-cyan">{a.title}</span>
+                  <span className="text-lg font-medium tracking-[-0.02em] transition-colors group-hover:text-steel">{a.title}</span>
                   <span className="mt-1 block text-sm text-paper/60">{a.detail}</span>
                   <span className="mt-2 block text-xs text-haze">{a.stack.join(", ")}</span>
                 </span>
-                <ArrowUpRight className="mt-1 h-5 w-5 shrink-0 text-haze transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cyan" aria-label="Opens GitHub" />
+                <ArrowUpRight className="mt-1 h-5 w-5 shrink-0 text-haze transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-steel" aria-label="Opens GitHub" />
               </a>
             </li>
           ))}
@@ -342,13 +387,18 @@ export default function Projects() {
   }, [reduced]);
 
   return (
-    <section ref={root} id="projects" aria-labelledby="projects-title" className="relative border-t border-white/[0.06] pt-24 md:pt-36">
+    <section ref={root} id="projects" aria-labelledby="projects-title" className="relative pt-28 md:pt-40">
       <div className="container">
         <div className="grid gap-8 lg:grid-cols-12">
-          <h2 id="projects-title" className="font-display text-display-lg font-semibold lg:col-span-6" data-reveal>
-            What I have built
+          <div className="lg:col-span-6">
+            <p className="kicker" data-reveal>
+              03 / Projects
+            </p>
+            <h2 id="projects-title" className="text-display-lg font-medium" data-reveal>
+              Software, <span className="serif-accent">built to be used</span>
               <SignalTrace />
             </h2>
+          </div>
           <p className="max-w-[34rem] self-end text-lg text-paper/70 lg:col-span-5 lg:col-start-8" data-reveal>
             Three recent projects, each solving a problem I could see around me. Every claim here is checked against the
             project's own code and tests.
@@ -357,6 +407,7 @@ export default function Projects() {
       </div>
 
       <FeaturedMemoGraph />
+      <ProductShot />
 
       <div data-rail className="relative overflow-hidden py-16 lg:flex lg:h-[100svh] lg:items-center lg:py-0">
         <div

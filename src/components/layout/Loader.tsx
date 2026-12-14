@@ -58,8 +58,8 @@ export default function Loader({ onDone }: { onDone: () => void }) {
       style={{ clipPath: phase === "out" ? "inset(0 0 100% 0)" : "inset(0 0 0% 0)" }}
     >
       <div className="container pb-12">
-        <div className="h-px w-full overflow-hidden bg-white/10">
-          <div className="h-full w-full origin-left animate-[loader-bar_1s_cubic-bezier(0.65,0,0.35,1)_forwards] bg-gradient-to-r from-cyan via-volt to-violet" />
+        <div className="h-px w-full overflow-hidden bg-paper/10">
+          <div className="h-full w-full origin-left animate-[loader-bar_1s_cubic-bezier(0.65,0,0.35,1)_forwards] bg-paper/70" />
         </div>
         <p className="mt-4 font-display text-lg text-haze">Rajath Hegde</p>
       </div>

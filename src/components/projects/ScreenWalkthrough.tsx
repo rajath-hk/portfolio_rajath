@@ -59,7 +59,7 @@ export function ScreenWalkthrough({ project }: { project: Project }) {
               aria-pressed={active === i}
               className={cn(
                 "group relative w-full rounded-2xl border p-6 text-left transition-colors duration-500",
-                active === i ? "border-white/15 bg-panel/80" : "border-transparent hover:border-white/[0.06]",
+                active === i ? "border-paper/15 bg-panel/80" : "border-transparent hover:border-paper/[0.06]",
               )}
             >
               <span

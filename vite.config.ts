@@ -20,7 +20,7 @@ export default defineConfig(({ command, isPreview }) => ({
     },
   },
   build: {
-    // three.js lives in the lazily loaded GraphSculpture chunk (~220 KB gzip), fetched
+    // three.js lives in the lazily loaded KineticSculpture chunk (~220 KB gzip), fetched
     // only after the page is interactive and only when WebGL is available.
     chunkSizeWarningLimit: 900,
   },

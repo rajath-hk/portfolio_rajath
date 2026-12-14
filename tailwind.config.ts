@@ -26,14 +26,15 @@ export default {
         popover: { DEFAULT: "hsl(var(--popover))", foreground: "hsl(var(--popover-foreground))" },
         card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
         // Portfolio palette
-        night: "#05070F",
-        panel: "#0B1122",
-        line: "#182039",
-        haze: "#939DB8",
-        paper: "#EEF2FA",
-        cyan: "#3EE7F4",
-        volt: "#4D7CFF",
-        violet: "#A06BFF",
+        // Surface colours are CSS variables so a section can flip to the light surface (.surface-light).
+        night: "rgb(var(--c-night) / <alpha-value>)",
+        panel: "rgb(var(--c-panel) / <alpha-value>)",
+        line: "rgb(var(--c-line) / <alpha-value>)",
+        haze: "rgb(var(--c-haze) / <alpha-value>)",
+        paper: "rgb(var(--c-paper) / <alpha-value>)",
+        silver: "rgb(var(--c-silver) / <alpha-value>)",
+        // The one restrained accent: a muted steel blue.
+        steel: "rgb(var(--c-steel) / <alpha-value>)",
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -41,14 +42,16 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        display: ['"Bricolage Grotesque"', "ui-sans-serif", "system-ui", "sans-serif"],
-        sans: ['"Instrument Sans"', "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        display: ['"Geist"', "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        sans: ['"Geist"', "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        serif: ['"Instrument Serif"', "ui-serif", "Georgia", "serif"],
+        mono: ['"Geist Mono"', "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       fontSize: {
         // Modular scale (ratio ~1.25) with fluid display sizes
-        "display-xl": ["clamp(3.4rem, 9.5vw, 9.25rem)", { lineHeight: "0.9", letterSpacing: "-0.035em" }],
-        "display-lg": ["clamp(2.5rem, 6vw, 5.25rem)", { lineHeight: "0.98", letterSpacing: "-0.03em" }],
-        "display-md": ["clamp(1.9rem, 3.6vw, 3.1rem)", { lineHeight: "1.05", letterSpacing: "-0.02em" }],
+        "display-xl": ["clamp(3.5rem, 13.5vw, 9.5rem)", { lineHeight: "0.92", letterSpacing: "-0.055em" }],
+        "display-lg": ["clamp(2.4rem, 5.4vw, 4.75rem)", { lineHeight: "1", letterSpacing: "-0.045em" }],
+        "display-md": ["clamp(1.8rem, 3.2vw, 2.75rem)", { lineHeight: "1.08", letterSpacing: "-0.035em" }],
       },
       keyframes: {
         "accordion-down": { from: { height: "0" }, to: { height: "var(--radix-accordion-content-height)" } },

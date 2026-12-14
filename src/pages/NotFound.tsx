@@ -10,8 +10,8 @@ export default function NotFound() {
     <section className="flex min-h-[100svh] items-center pb-20 pt-28">
       <div className="container grid items-center gap-12 md:grid-cols-2">
         <div>
-          <p className="text-sm text-cyan">Error 404</p>
-          <h1 className="mt-3 font-display text-display-lg font-bold">This page isn't connected to anything</h1>
+          <p className="text-sm text-steel">Error 404</p>
+          <h1 className="mt-3 text-display-lg font-medium">This page isn't connected to anything</h1>
           <p className="mt-6 max-w-[30rem] text-lg text-paper/70">
             There's no page at <span className="break-all text-paper">{pathname}</span>. It may have moved when the site
             was rebuilt. Head back to the start or go straight to the projects.

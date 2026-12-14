@@ -3,13 +3,12 @@ import portrait from "@/assets/profile-cutout.webp";
 import { gsap, useReducedMotion } from "@/lib/motion";
 import { profile } from "@/data/profile";
 
-/** Orbit ellipse used by both halves of the front ring and its travelling dot. */
-const ORBIT = "M 20 300 A 180 54 0 1 1 380 300 A 180 54 0 1 1 20 300";
-
 /**
- * Portrait on a lit stage: the cut-out photo stands between SVG orbit rings,
- * with a floor grid and a glow behind. Layers sit at different depths, so the
- * stage turns in 3D with the pointer (desktop) and with scroll (all screens).
+ * Portrait as an editorial plate: the cut-out photo in soft monochrome,
+ * standing in front of a drawn frame with dimension marks, like a figure on an
+ * architectural drawing. Scroll opens a mask over it and draws the frame;
+ * the layers sit at different depths, so the plate turns in 3D with the
+ * pointer on desktop.
  */
 export function PortraitStage() {
   const stage = useRef<HTMLDivElement>(null);
@@ -19,25 +18,18 @@ export function PortraitStage() {
     const el = stage.current;
     if (!el || reduced) return;
     const ctx = gsap.context(() => {
-      // Scroll turns the stage and lifts the portrait into place.
+      const st = { trigger: el, start: "top 85%", end: "top 30%", scrub: true };
+      gsap.fromTo("[data-plate]", { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: st });
+      gsap.fromTo("[data-portrait]", { yPercent: 12, scale: 1.08 }, { yPercent: 0, scale: 1, ease: "none", scrollTrigger: st });
+      el.querySelectorAll<SVGGeometryElement>("[data-draw]").forEach((p) => {
+        const len = p.getTotalLength();
+        gsap.fromTo(p, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, ease: "none", scrollTrigger: st });
+      });
       gsap.fromTo(
         "[data-stage-turn]",
-        { rotateY: -16, rotateX: 8 },
-        { rotateY: 10, rotateX: -4, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } },
+        { rotateY: -10, rotateX: 4 },
+        { rotateY: 8, rotateX: -3, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } },
       );
-      gsap.fromTo(
-        "[data-portrait]",
-        { z: 30, yPercent: 14, opacity: 0, filter: "brightness(0.4)" },
-        {
-          z: 30,
-          yPercent: 0,
-          opacity: 1,
-          filter: "brightness(1)",
-          ease: "power2.out",
-          scrollTrigger: { trigger: el, start: "top 85%", end: "top 35%", scrub: true },
-        },
-      );
-      gsap.fromTo("[data-ring]", { scale: 0.6, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, stagger: 0.1, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 85%", end: "top 40%", scrub: true } });
     }, el);
 
     // Pointer tilt on top of the scroll turn (mouse and pen only).
@@ -51,7 +43,7 @@ export function PortraitStage() {
         const r = el.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width - 0.5;
         const y = (e.clientY - r.top) / r.height - 0.5;
-        tilt.style.transform = `rotateY(${x * 18}deg) rotateX(${-y * 12}deg)`;
+        tilt.style.transform = `rotateY(${x * 12}deg) rotateX(${-y * 8}deg)`;
       });
     };
     const onLeave = () => {
@@ -69,110 +61,51 @@ export function PortraitStage() {
   }, [reduced]);
 
   return (
-    <figure ref={stage} className="relative mx-auto w-full max-w-[380px] [perspective:1100px] lg:mx-0">
+    <figure ref={stage} className="relative mx-auto w-full max-w-[380px] [perspective:1200px] lg:mx-0">
       <div data-stage-turn className="[transform-style:preserve-3d]">
         <div
           data-stage-tilt
           className="relative aspect-[4/5] transition-transform duration-700 [transform-style:preserve-3d] [transition-timing-function:var(--ease-out)]"
         >
-          {/* Back glow */}
+          {/* The plate: charcoal ground lit from above */}
           <div
-            aria-hidden
-            className="absolute inset-[4%] rounded-full bg-[radial-gradient(closest-side,rgba(77,124,255,0.45),rgba(160,107,255,0.18)_55%,transparent)] [transform:translateZ(-80px)]"
-          />
+            data-plate
+            className="absolute inset-0 overflow-hidden rounded-[2px] bg-panel [transform:translateZ(-30px)]"
+          >
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(245,245,242,0.14),transparent_65%)]" />
+            <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-night/80 to-transparent" />
+          </div>
 
-          {/* Floor grid in perspective */}
-          <svg aria-hidden viewBox="0 0 400 500" className="absolute inset-0 h-full w-full [transform:translateZ(-40px)]" fill="none">
-            <defs>
-              <radialGradient id="stage-floor" cx="50%" cy="86%" r="50%">
-                <stop offset="0%" stopColor="#3EE7F4" stopOpacity="0.35" />
-                <stop offset="100%" stopColor="#3EE7F4" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <ellipse cx="200" cy="440" rx="190" ry="44" fill="url(#stage-floor)" />
-            {[0.35, 0.6, 0.85, 1].map((k) => (
-              <ellipse key={k} cx="200" cy="440" rx={190 * k} ry={44 * k} stroke="#3EE7F4" strokeOpacity={0.28 - k * 0.15} />
-            ))}
-            {Array.from({ length: 9 }, (_, i) => {
-              const a = (Math.PI * (i + 1)) / 10;
-              return <line key={i} x1="200" y1="440" x2={200 - Math.cos(a) * 190} y2={440 + Math.sin(a) * 44} stroke="#3EE7F4" strokeOpacity="0.1" />;
-            })}
-          </svg>
-
-          {/* Back half of the orbits (behind the portrait) */}
-          <svg aria-hidden viewBox="0 0 400 500" className="absolute inset-0 h-full w-full overflow-visible [transform:translateZ(-20px)]" fill="none">
-            <defs>
-              <clipPath id="orbit-back">
-                <rect x="-20" y="0" width="440" height="300" />
-              </clipPath>
-              <linearGradient id="orbit-stroke" x1="0" x2="1">
-                <stop offset="0%" stopColor="#3EE7F4" />
-                <stop offset="55%" stopColor="#4D7CFF" />
-                <stop offset="100%" stopColor="#A06BFF" />
-              </linearGradient>
-            </defs>
-            <g data-ring style={{ transformOrigin: "200px 300px" }}>
-              <g clipPath="url(#orbit-back)">
-                <path d={ORBIT} stroke="url(#orbit-stroke)" strokeOpacity="0.55" strokeWidth="1.4" />
-                {!reduced && (
-                  <circle r="4" fill="#A06BFF">
-                    <animateMotion dur="7s" repeatCount="indefinite" path={ORBIT} />
-                  </circle>
-                )}
-              </g>
-            </g>
-            <g data-ring style={{ transformOrigin: "200px 220px" }}>
-              <g className="motion-safe:animate-[orbit-spin_40s_linear_infinite]" style={{ transformOrigin: "200px 220px" }}>
-                <circle cx="200" cy="220" r="176" stroke="#EEF2FA" strokeOpacity="0.14" strokeDasharray="2 10" />
-                <circle cx="376" cy="220" r="3" fill="#3EE7F4" />
-                <circle cx="24" cy="220" r="2" fill="#EEF2FA" fillOpacity="0.6" />
-              </g>
-            </g>
+          {/* Drawn frame with dimension marks */}
+          <svg aria-hidden viewBox="0 0 400 500" className="absolute inset-0 h-full w-full overflow-visible text-paper [transform:translateZ(-10px)]" fill="none">
+            <rect data-draw x="0.5" y="0.5" width="399" height="499" stroke="currentColor" strokeOpacity="0.18" />
+            <path data-draw d="M -18 0 V 500" stroke="currentColor" strokeOpacity="0.25" />
+            <path d="M -24 0 H -12 M -24 500 H -12" stroke="currentColor" strokeOpacity="0.35" />
+            <path data-draw d="M 0 522 H 400" stroke="currentColor" strokeOpacity="0.25" />
+            <path d="M 0 516 V 528 M 400 516 V 528" stroke="currentColor" strokeOpacity="0.35" />
+            <path data-draw d="M 200 40 V 470 M 40 260 H 360" stroke="currentColor" strokeOpacity="0.06" />
+            <circle data-draw cx="200" cy="200" r="132" stroke="currentColor" strokeOpacity="0.08" />
           </svg>
 
           {/* The portrait */}
-          <div data-portrait className="absolute inset-x-[4%] bottom-0 top-[2%] [transform:translateZ(30px)]">
+          <div data-plate className="absolute inset-0 overflow-hidden [transform:translateZ(30px)]">
             <img
+              data-portrait
               src={portrait}
               alt="Portrait of Rajath Hegde"
               width={640}
               height={1032}
               loading="lazy"
               decoding="async"
-              className="h-full w-full object-contain object-bottom [filter:drop-shadow(0_0_1px_rgba(62,231,244,0.55))_drop-shadow(-10px_0_28px_rgba(77,124,255,0.35))_drop-shadow(10px_0_28px_rgba(160,107,255,0.25))] [mask-composite:intersect] [mask-image:linear-gradient(to_bottom,black_70%,transparent),linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]"
+              className="absolute inset-x-[4%] bottom-0 top-[4%] h-[96%] w-[92%] object-contain object-bottom [filter:grayscale(1)_contrast(1.08)_brightness(0.98)_drop-shadow(0_24px_40px_rgba(0,0,0,0.55))] [mask-image:linear-gradient(to_bottom,black_72%,transparent)]"
             />
           </div>
-
-          {/* Front half of the orbit (in front of the portrait) */}
-          <svg aria-hidden viewBox="0 0 400 500" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible [transform:translateZ(70px)]" fill="none">
-            <defs>
-              <clipPath id="orbit-front">
-                <rect x="-20" y="300" width="440" height="200" />
-              </clipPath>
-            </defs>
-            <g data-ring style={{ transformOrigin: "200px 300px" }}>
-              <g clipPath="url(#orbit-front)">
-                <path d={ORBIT} stroke="url(#orbit-stroke)" strokeWidth="1.8" />
-                {!reduced && (
-                  <circle r="5" fill="#3EE7F4">
-                    <animateMotion dur="7s" repeatCount="indefinite" path={ORBIT} />
-                  </circle>
-                )}
-              </g>
-            </g>
-          </svg>
         </div>
       </div>
 
-      <figcaption className="relative mt-4 flex flex-wrap items-center justify-center gap-2 text-sm lg:justify-start">
-        <span className="chip">{profile.location}</span>
-        <span className="chip gap-2 border-cyan/30 text-paper">
-          <span className="relative flex h-2 w-2" aria-hidden>
-            <span className="absolute inset-0 rounded-full bg-cyan motion-safe:animate-ping" />
-            <span className="relative h-2 w-2 rounded-full bg-cyan" />
-          </span>
-          Open to roles
-        </span>
+      <figcaption className="mt-10 flex items-center justify-between font-mono text-[0.72rem] uppercase tracking-[0.14em] text-haze">
+        <span>{profile.name}</span>
+        <span>Fig. 01</span>
       </figcaption>
     </figure>
   );

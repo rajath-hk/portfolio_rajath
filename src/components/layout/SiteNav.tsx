@@ -142,12 +142,12 @@ export default function SiteNav() {
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color] duration-500 [transition-timing-function:var(--ease-out)]",
           hidden && !open ? "-translate-y-full" : "translate-y-0",
-          scrolled || open ? "border-b border-white/[0.06] bg-night/75 backdrop-blur-md" : "border-b border-transparent",
+          scrolled || open ? "border-b border-paper/[0.06] bg-night/75 backdrop-blur-md" : "border-b border-transparent",
         )}
       >
         <div className="container flex h-16 items-center justify-between md:h-[72px]">
           <Link to="/" onClick={goHome} className="group flex items-center" aria-label="Rajath Hegde, back to top">
-            <span className="font-display text-[1.1rem] font-semibold tracking-tight transition-colors group-hover:text-cyan">Rajath Hegde</span>
+            <span className="font-display text-[1.1rem] font-semibold tracking-tight transition-colors group-hover:text-steel">Rajath Hegde</span>
           </Link>
 
           <nav aria-label="Sections" className="hidden lg:block">
@@ -167,7 +167,7 @@ export default function SiteNav() {
                     <span
                       aria-hidden
                       className={cn(
-                        "absolute inset-x-4 -bottom-0.5 h-px origin-left bg-cyan transition-transform duration-500 [transition-timing-function:var(--ease-out)]",
+                        "absolute inset-x-4 -bottom-0.5 h-px origin-left bg-steel transition-transform duration-500 [transition-timing-function:var(--ease-out)]",
                         active === s.id ? "scale-x-100" : "scale-x-0",
                       )}
                     />
@@ -179,10 +179,10 @@ export default function SiteNav() {
 
           <div className="hidden items-center gap-2 lg:flex">
             <MotionToggle />
-            <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" className="grid h-10 w-10 place-items-center rounded-full text-haze transition-colors hover:bg-white/5 hover:text-paper">
+            <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" className="grid h-10 w-10 place-items-center rounded-full text-haze transition-colors hover:bg-paper/5 hover:text-paper">
               <Github className="h-[18px] w-[18px]" />
             </a>
-            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" className="grid h-10 w-10 place-items-center rounded-full text-haze transition-colors hover:bg-white/5 hover:text-paper">
+            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" className="grid h-10 w-10 place-items-center rounded-full text-haze transition-colors hover:bg-paper/5 hover:text-paper">
               <Linkedin className="h-[18px] w-[18px]" />
             </a>
           </div>
@@ -190,7 +190,7 @@ export default function SiteNav() {
           <button
             ref={menuButton}
             type="button"
-            className="relative grid h-11 w-11 place-items-center rounded-full border border-white/10 lg:hidden"
+            className="relative grid h-11 w-11 place-items-center rounded-full border border-paper/10 lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -202,7 +202,7 @@ export default function SiteNav() {
         </div>
 
         <div className="absolute inset-x-0 bottom-0 h-px">
-          <div ref={progress} className="h-full origin-left bg-gradient-to-r from-cyan via-volt to-violet" style={{ transform: "scaleX(0)" }} />
+          <div ref={progress} className="h-full origin-left bg-paper/70" style={{ transform: "scaleX(0)" }} />
         </div>
       </header>
 
@@ -231,7 +231,7 @@ export default function SiteNav() {
                   href={`#${s.id}`}
                   onClick={go(s.id)}
                   tabIndex={open ? 0 : -1}
-                  className={cn("block py-2 font-display text-[2.6rem] font-semibold leading-tight tracking-tight", active === s.id ? "text-cyan" : "text-paper")}
+                  className={cn("block py-2 font-display text-[2.6rem] font-semibold leading-tight tracking-tight", active === s.id ? "text-steel" : "text-paper")}
                 >
                   {s.label}
                 </a>
