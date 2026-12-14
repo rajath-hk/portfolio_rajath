@@ -13,12 +13,12 @@ function Motif({ id }: { id: DisciplineId }) {
       return (
         <div aria-hidden className="space-y-3">
           {[
-            ["8%", "46%", "#D5D7DA"],
-            ["20%", "30%", "#8FA8C8"],
-            ["58%", "34%", "#8FA8C8"],
-            ["4%", "70%", "#7C8696"],
-            ["30%", "22%", "#D5D7DA"],
-            ["62%", "30%", "#7C8696"],
+            ["8%", "46%", "#D6D3CD"],
+            ["20%", "30%", "#7D9BD1"],
+            ["58%", "34%", "#7D9BD1"],
+            ["4%", "70%", "#807D78"],
+            ["30%", "22%", "#D6D3CD"],
+            ["62%", "30%", "#807D78"],
           ].map(([l, w, c], i) => (
             <div key={i} className="relative h-5 rounded bg-paper/[0.04] md:h-9">
               <div className="absolute inset-y-0 rounded transition-transform duration-700 [transition-timing-function:var(--ease-out)] group-hover:translate-x-3" style={{ left: l, width: w, background: `${c}55`, borderLeft: `2px solid ${c}` }} />
@@ -55,7 +55,7 @@ function Motif({ id }: { id: DisciplineId }) {
         <div aria-hidden className="flex items-end gap-4">
           <span className="font-display text-6xl font-bold leading-none text-paper/90 transition-[font-variation-settings] duration-700 group-hover:">Aa</span>
           <div className="flex gap-1.5 pb-2">
-            {["#8FA8C8", "#D5D7DA", "#7C8696", "#F5F5F2"].map((c) => (
+            {["#7D9BD1", "#D6D3CD", "#807D78", "#F2F0EB"].map((c) => (
               <span key={c} className="h-6 w-6 rounded-full" style={{ background: c }} />
             ))}
           </div>

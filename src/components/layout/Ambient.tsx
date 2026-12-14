@@ -31,11 +31,11 @@ export default function Ambient() {
       <div data-depth style={{ "--d": -26 } as React.CSSProperties} className="absolute -top-[30vh] right-[-10vw] h-[110vh] w-[70vw]">
         <div
           data-light="key"
-          className="h-full w-full bg-[radial-gradient(closest-side,rgba(245,245,242,0.085),rgba(245,245,242,0.03)_55%,transparent)]"
+          className="h-full w-full bg-[radial-gradient(closest-side,rgba(242,240,235,0.085),rgba(242,240,235,0.03)_55%,transparent)]"
         />
       </div>
       <div data-depth style={{ "--d": 18 } as React.CSSProperties} className="absolute -bottom-[35vh] -left-[15vw] h-[80vh] w-[70vw]">
-        <div data-light="rim" className="h-full w-full bg-[radial-gradient(closest-side,rgba(143,168,200,0.07),transparent)]" />
+        <div data-light="rim" className="h-full w-full bg-[radial-gradient(closest-side,rgba(125,155,209,0.1),transparent)]" />
       </div>
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,transparent_55%,rgba(0,0,0,0.55))]" />
     </div>

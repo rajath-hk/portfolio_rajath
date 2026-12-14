@@ -23,6 +23,14 @@ export const heroState = {
    */
   bandTop: 0.08,
   bandBottom: 0.45,
+  /**
+   * Free space between chapters, in page pixels: bands[k] is the gap above
+   * section STAGE_SECTIONS[k - 1], measured in the column the sculpture uses,
+   * between the last content of the previous section and the first content
+   * of this one. bands[0] is unused (the hero places the sculpture itself).
+   * Below the hero the sculpture lives in these gaps, so it never covers text.
+   */
+  bands: [] as { top: number; bottom: number }[],
 };
 
 /** Section ids in story order; the sculpture has one formation per entry, after the hero. */

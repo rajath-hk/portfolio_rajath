@@ -110,7 +110,7 @@ export const projects: Project[] = [
     ],
     screensNote: "Captured from the Windows build for the project report.",
     github: "https://github.com/rajath-hk/MemoGraph",
-    accent: "#8FA8C8",
+    accent: "#7D9BD1",
   },
   {
     slug: "campusquiz",
@@ -172,7 +172,7 @@ export const projects: Project[] = [
     ],
     screensNote: "Captured from the running application with test data.",
     githubNote: "Source is private while the department pilot is prepared.",
-    accent: "#D5D7DA",
+    accent: "#D6D3CD",
   },
   {
     slug: "virtual-programming-lab",
@@ -232,7 +232,7 @@ export const projects: Project[] = [
     ],
     screensNote: "Captured from the running app with its own demo seed data.",
     github: "https://github.com/rajath-hk/lab-program",
-    accent: "#7C8696",
+    accent: "#807D78",
   },
 ];
 

@@ -72,7 +72,7 @@ export function PortraitStage() {
             data-plate
             className="absolute inset-0 overflow-hidden rounded-[2px] bg-panel [transform:translateZ(-30px)]"
           >
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(245,245,242,0.14),transparent_65%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(242,240,235,0.14),transparent_65%)]" />
             <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-night/80 to-transparent" />
           </div>
 

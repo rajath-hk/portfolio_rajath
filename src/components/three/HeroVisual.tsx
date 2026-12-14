@@ -57,9 +57,9 @@ export function StaticSculpture() {
     <svg viewBox="0 0 400 400" className="h-full w-full" aria-hidden>
       <defs>
         <linearGradient id="blade-metal" x1="0" x2="1">
-          <stop offset="0%" stopColor="#6b7078" />
-          <stop offset="45%" stopColor="#e4e6e9" />
-          <stop offset="100%" stopColor="#7d828a" />
+          <stop offset="0%" stopColor="#6e6b66" />
+          <stop offset="45%" stopColor="#e6e3dd" />
+          <stop offset="100%" stopColor="#807c76" />
         </linearGradient>
         <radialGradient id="blade-floor" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#000" stopOpacity="0.7" />

@@ -21,8 +21,8 @@ export default function Education() {
       el.querySelectorAll<HTMLElement>("[data-edu-item]").forEach((item) => {
         gsap.fromTo(
           item.querySelector("[data-edu-dot]"),
-          { scale: 0.4, backgroundColor: "#08090B" },
-          { scale: 1, backgroundColor: "#8FA8C8", ease: "back.out(2)", duration: 0.5, scrollTrigger: { trigger: item, start: "top 62%", toggleActions: "play none none reverse" } },
+          { scale: 0.4, backgroundColor: "#0B0B0D" },
+          { scale: 1, backgroundColor: "#7D9BD1", ease: "back.out(2)", duration: 0.5, scrollTrigger: { trigger: item, start: "top 62%", toggleActions: "play none none reverse" } },
         );
       });
     }, el);

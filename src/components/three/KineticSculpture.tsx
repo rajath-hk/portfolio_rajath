@@ -10,14 +10,20 @@ import { heroState } from "./heroState";
  * The same blades rearrange themselves for each chapter of the page:
  *
  *   0 hero      a twisted tower that turns with the pointer
- *   1 about     a spiral staircase
- *   2 skills    a connected lattice of nodes
+ *   1 about     a spiral of radial fins
+ *   2 skills    a sliced orb
  *   3 projects  a fanned deck of screens
  *   4 creative  a curved wall of frames
  *   5 contact   a calm ring
  *
- * Every blade travels from one formation to the next with a slight delay
- * along the stack, so each change reads as one choreographed movement.
+ * Every formation is one compact, solid silhouette, so the object reads as the
+ * same sculpture all the way down. Blades travel from one formation to the
+ * next with a slight delay along the stack, so each change reads as one
+ * choreographed movement.
+ *
+ * In the hero the sculpture stands beside the name. Below it, the sculpture
+ * lives in the measured gap between two chapters (heroState.bands) and
+ * scrolls away with it, so it marks each chapter and never covers text.
  */
 
 type Pose = { p: THREE.Vector3; q: THREE.Quaternion; s: THREE.Vector3 };
@@ -25,31 +31,37 @@ type Quality = { blades: number };
 
 const FORMATIONS = 6;
 
-/** Where the sculpture sits in each formation: x and y as fractions of the viewport, then scale and tilt. */
-const PLACEMENT = {
-  wide: { x: [0.22, 0.35, 0.36, -0.23, 0.33, 0.33], y: [0, 0, 0.02, -0.38, 0, 0.2] },
-  narrow: { x: [0, 0.46, 0.44, 0.44, 0.44, 0.34], y: [0, 0.2, 0.2, 0.22, 0.14, 0.32] },
-  scale: [1, 0.72, 0.7, 0.62, 0.7, 0.6],
-  pitch: [0.1, 0.22, 0.2, 0.12, 0.04, -0.42],
-  yaw: [0, 0, 0, 0.35, 0, 0.58],
+/** Hero placement: x and y as fractions of the viewport. Below the hero the chapter gaps place it. */
+const HERO_WIDE = { x: 0.22, y: 0 };
+
+/** Tilt per formation, so each one settles facing the visitor. */
+const POSE = {
+  pitch: [0.1, 0.28, 0.18, 0.12, 0.06, -0.42],
+  yaw: [0, 0, 0.3, 0.35, 0, 0.58],
 };
 
-/** Material per formation: brushed silver, polished silver, polished, cool glass-silver, silver, steel. */
+/** Size of each formation at scale 1, in scene units, used to fit it inside a chapter gap. */
+const EXTENT = {
+  height: [3.4, 3.1, 3.0, 2.6, 2.6, 3.2],
+  width: [2.2, 2.5, 3.0, 2.7, 2.6, 3.2],
+};
+
+/**
+ * Centre and width of the sculpture's column below the hero, as fractions of
+ * the viewport. Keep in step with sculptureColumn() in lib/sceneStage.
+ */
+const BAND_X = { wide: 0.3, narrow: 0 };
+const BAND_W = { wide: 0.26, narrow: 0.86 };
+
+/**
+ * Material per formation, all from the warm-silver family of the palette.
+ * The orb at the Skills chapter straddles the dark page and the light surface,
+ * so it is a mid graphite that reads on both. The closing ring picks up the steel accent.
+ */
 const MATERIAL = {
-  color: ["#cfd2d6", "#dfe1e4", "#d5d7da", "#c3cad4", "#d2d4d7", "#a9b7c9"].map((c) => new THREE.Color(c)),
-  roughness: [0.3, 0.24, 0.22, 0.16, 0.34, 0.22],
+  color: ["#d6d3cd", "#cbc8c1", "#8a8c91", "#bcc4d0", "#d0cdc6", "#93a8cc"].map((c) => new THREE.Color(c)),
+  roughness: [0.28, 0.24, 0.2, 0.18, 0.3, 0.2],
 };
-
-/** Small deterministic PRNG so the sculpture looks the same on every visit. */
-function mulberry32(seed: number) {
-  return () => {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 const euler = new THREE.Euler();
 function pose(x: number, y: number, z: number, rx: number, ry: number, rz: number, sx: number, sy: number, sz: number): Pose {
@@ -70,27 +82,25 @@ function towerPose(i: number, n: number, twist = TWIST, sway = 0, out?: Pose): P
 }
 
 function buildFormations(n: number) {
-  const rand = mulberry32(5);
   const range = Array.from({ length: n }, (_, i) => i);
 
   const tower = range.map((i) => towerPose(i, n));
 
-  // A spiral staircase: blades fan out from a central axis as they climb, like an architect's stair model.
-  const architecture = range.map((i) => {
+  // A spiral of radial fins climbing a central axis, like a spiral stair seen as one solid.
+  const spiral = range.map((i) => {
     const t = i / (n - 1);
-    const a = i * 0.42;
+    const a = t * Math.PI * 2 * 1.6;
     const r = 0.62;
-    return pose(Math.cos(a) * r, (t - 0.5) * 3, Math.sin(a) * r, 0, -a, 0, 1.15, 0.045, 0.32);
+    return pose(Math.cos(a) * r, (t - 0.5) * 2.7, Math.sin(a) * r, 0, -a, 0, 0.95, 0.05, 0.3);
   });
 
-  // Nodes spread evenly on a sphere.
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  const lattice = range.map((i) => {
-    const y = 1 - (i / (n - 1)) * 2;
-    const r = Math.sqrt(1 - y * y);
-    const th = golden * i;
-    const R = 1.55 * (0.86 + rand() * 0.28);
-    return pose(Math.cos(th) * r * R, y * R, Math.sin(th) * r * R, rand() * 3, rand() * 3, rand() * 3, 0.17, 0.17, 0.17);
+  // A sliced orb: square slabs whose width follows a sphere, with a slight twist up the stack.
+  const orb = range.map((i) => {
+    const t = i / (n - 1);
+    const R = 1.4;
+    const y = (t - 0.5) * 2 * R * 0.94;
+    const w = Math.max(0.3, 2 * Math.sqrt(Math.max(0, R * R - y * y)));
+    return pose(0, y, 0, 0, i * 0.022, 0, w, 0.05, w * 0.92);
   });
 
   // A fanned deck of screens, pivoting from one corner like cards held in a hand:
@@ -106,15 +116,15 @@ function buildFormations(n: number) {
     return pose(-Math.sin(rz) * arm, -1.05 + Math.cos(rz) * arm + 0.35, t * 0.9 - layer * 0.022, 0, 0, rz, 0.92 - layer * 0.02, 1.36 - layer * 0.02, 0.014);
   });
 
-  // A concave wall of frames: a small spatial gallery.
-  const gRows = 3;
-  const gCols = Math.ceil(n / gRows);
-  const R = 3.3;
+  // A tight, concave wall of portrait frames: a small spatial gallery.
+  const gCols = 6;
+  const gRows = Math.ceil(n / gCols);
+  const R = 2.6;
   const gallery = range.map((i) => {
     const c = i % gCols;
     const r = Math.floor(i / gCols);
-    const a = (c - (gCols - 1) / 2) * 0.25;
-    return pose(Math.sin(a) * R, (r - (gRows - 1) / 2) * 0.62, R - 0.4 - Math.cos(a) * R, 0, -a, 0, 0.5, 0.38, 0.03);
+    const a = (c - (gCols - 1) / 2) * 0.16;
+    return pose(Math.sin(a) * R, ((gRows - 1) / 2 - r) * 0.5, R - Math.cos(a) * R, 0, -a, 0, 0.36, 0.44, 0.03);
   });
 
   // Radial fins forming a ring.
@@ -123,25 +133,7 @@ function buildFormations(n: number) {
     return pose(Math.cos(a) * 1.35, Math.sin(a) * 1.35, 0, 0, 0, a, 0.5, 0.045, 0.34);
   });
 
-  // Lattice edges: each node to its three nearest neighbours.
-  const keys = new Set<string>();
-  const edges: [number, number][] = [];
-  lattice.forEach((a, i) => {
-    lattice
-      .map((b, j) => ({ j, d: a.p.distanceToSquared(b.p) }))
-      .filter((o) => o.j !== i)
-      .sort((x, y) => x.d - y.d)
-      .slice(0, 3)
-      .forEach(({ j }) => {
-        const key = i < j ? `${i}-${j}` : `${j}-${i}`;
-        if (!keys.has(key)) {
-          keys.add(key);
-          edges.push([i, j]);
-        }
-      });
-  });
-
-  return { list: [tower, architecture, lattice, devices, gallery, ring], edges };
+  return { list: [tower, spiral, orb, devices, gallery, ring] };
 }
 
 const smoothstep = (x: number) => x * x * (3 - 2 * x);
@@ -175,6 +167,21 @@ function Environment() {
   return null;
 }
 
+/** With motion reduced the canvas only draws on demand; the sculpture still follows the page, so redraw on scroll and resize. */
+function RedrawOnScroll() {
+  const invalidate = useThree((st) => st.invalidate);
+  useEffect(() => {
+    const on = () => invalidate();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+    };
+  }, [invalidate]);
+  return null;
+}
+
 function Sculpture({ quality, animate, onSlow }: { quality: Quality; animate: boolean; onSlow?: () => void }) {
   const n = quality.blades;
   const perf = useRef({ frames: 0, time: 0, warm: 0, slowWindows: 0, done: false });
@@ -182,17 +189,9 @@ function Sculpture({ quality, animate, onSlow }: { quality: Quality; animate: bo
   const blades = useRef<THREE.InstancedMesh>(null);
   const material = useRef<THREE.MeshPhysicalMaterial>(null);
   const shadow = useRef<THREE.Mesh>(null);
-  const lines = useRef<THREE.LineSegments>(null);
 
   const formations = useMemo(() => buildFormations(n), [n]);
   const geometry = useMemo(() => new RoundedBoxGeometry(1, 1, 1, 2, 0.06), []);
-
-  const linePositions = useMemo(() => new Float32Array(formations.edges.length * 6), [formations]);
-  const lineGeo = useMemo(() => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(linePositions, 3));
-    return g;
-  }, [linePositions]);
 
   const shadowTex = useMemo(() => {
     const c = document.createElement("canvas");
@@ -211,10 +210,9 @@ function Sculpture({ quality, animate, onSlow }: { quality: Quality; animate: bo
   useEffect(
     () => () => {
       geometry.dispose();
-      lineGeo.dispose();
       shadowTex.dispose();
     },
-    [geometry, lineGeo, shadowTex],
+    [geometry, shadowTex],
   );
 
   const work = useMemo(
@@ -273,30 +271,67 @@ function Sculpture({ quality, animate, onSlow }: { quality: Quality; animate: bo
     // Placement of the whole sculpture.
     const { width: vw, height: vh } = state.viewport;
     const narrow = state.size.width < 900;
-    const place = narrow ? PLACEMENT.narrow : PLACEMENT.wide;
-    let x = lerpAt(place.x, stage) * vw;
-    let y = lerpAt(place.y, stage) * vh;
-    // Phones: after the hero the sculpture is larger and half off the right edge, framing the text column.
-    let scale = lerpAt(PLACEMENT.scale, stage) * (narrow ? Math.min(1, vh / 5.4, vw / 4.2) : Math.min(1, vh / 5.4, vw / 8.5));
+
+    // Hero: beside the name on wide screens, in the free band above it on phones.
+    let heroX = HERO_WIDE.x * vw;
+    let heroY = HERO_WIDE.y * vh;
+    let heroScale = Math.min(1, vh / 5.4, vw / 8.5);
     if (narrow) {
-      // On phones the hero sculpture fits the free band above the name.
       const band = Math.max(heroState.bandBottom - heroState.bandTop, 0.22);
       const bandMid = (heroState.bandTop + heroState.bandBottom) / 2;
-      const heroScale = Math.min((band * vh) / 3.9, (vw * 0.9) / 2.2, 0.95);
-      const heroY = (0.5 - bandMid) * vh;
-      const h = 1 - smoothstep(clamp01(stage));
-      y = y * (1 - h) + heroY * h;
-      scale = scale * (1 - h) + heroScale * h;
-      x *= 1 - h;
+      heroX = 0;
+      heroY = (0.5 - bandMid) * vh;
+      heroScale = Math.min((band * vh) / 3.9, (vw * 0.9) / 2.2, 0.95);
     }
+
+    // Below the hero: the chapter gap nearest the middle of the screen. While the
+    // first chapter arrives, the sculpture glides from the hero into its gap.
+    const bands = heroState.bands;
+    const px = vh / state.size.height; // scene units per CSS pixel
+    const scroll = window.scrollY;
+    let bandIndex = 1;
+    if (stage >= 1 && bands.length > 2) {
+      let best = Infinity;
+      for (let b = 1; b < bands.length; b++) {
+        const mid = (bands[b].top + bands[b].bottom) / 2 - scroll;
+        const d = Math.abs(mid - state.size.height / 2);
+        if (d < best) {
+          best = d;
+          bandIndex = b;
+        }
+      }
+    }
+    const band = bands[bandIndex];
+    let x = heroX;
+    let y = heroY;
+    let scale = heroScale;
+    if (band) {
+      const mid = (band.top + band.bottom) / 2 - scroll;
+      const bandY = (state.size.height / 2 - mid) * px;
+      const bandX = (narrow ? BAND_X.narrow : BAND_X.wide) * vw;
+      // The formation being shown in that gap, so the size fits the shape that will settle there.
+      const shape = Math.min(bandIndex, FORMATIONS - 1);
+      const fit = Math.min(
+        ((band.bottom - band.top) * px * 0.9) / EXTENT.height[shape],
+        ((narrow ? BAND_W.narrow : BAND_W.wide) * vw) / EXTENT.width[shape],
+        0.62,
+      );
+      const w = smoothstep(clamp01(stage));
+      x = heroX + (bandX - heroX) * w;
+      y = heroY + (bandY - heroY) * w;
+      scale = heroScale + (Math.max(fit, 0.12) - heroScale) * w;
+    }
+    const settled = clamp01(stage);
     // Each change of formation pulls the sculpture back in depth, then forward again.
+    // Pointer drift is smaller once the sculpture sits in a chapter gap, so it stays inside the gap.
     const dip = Math.sin(f * Math.PI) * (stage < FORMATIONS - 1 ? 1 : 0);
-    g.position.set(x + s.ry * 0.18, y - s.rx * 0.12 + (animate ? Math.sin(t * 0.55) * 0.05 : 0), -dip * 1.4);
+    const drift = 1 - settled * 0.6;
+    g.position.set(x + s.ry * 0.18 * drift, y - s.rx * 0.12 * drift + (animate ? Math.sin(t * 0.55) * 0.05 * drift : 0), -dip * 0.9);
     g.scale.setScalar(scale);
-    g.rotation.x = lerpAt(PLACEMENT.pitch, stage) + s.rx * 0.22 + s.vel * 0.2;
+    g.rotation.x = lerpAt(POSE.pitch, stage) + s.rx * 0.22 + s.vel * 0.2;
     // A slow, bounded sway after the hero, calmer at the closing ring, so every formation settles facing the visitor.
-    const sway = Math.sin(s.idle * 2) * 0.35 * Math.min(1, stage) * (1 - clamp01(stage - 4) * 0.7);
-    g.rotation.y = lerpAt(PLACEMENT.yaw, stage) + s.ry * 0.45 + sway + s.spin;
+    const sway = Math.sin(s.idle * 2) * 0.3 * Math.min(1, stage) * (1 - clamp01(stage - 4) * 0.7);
+    g.rotation.y = lerpAt(POSE.yaw, stage) + s.ry * 0.45 + sway + s.spin;
     // The closing ring turns slowly on its own axis.
     const ringWeight = clamp01((stage - 4) * 1.5);
     if (animate) s.ring += dt * 0.1 * ringWeight;
@@ -339,21 +374,6 @@ function Sculpture({ quality, animate, onSlow }: { quality: Quality; animate: bo
       m.roughness = lerpAt(MATERIAL.roughness, stage);
     }
 
-    // Lattice lines fade in around the skills formation.
-    const ln = lines.current;
-    if (ln) {
-      const o = clamp01(1 - Math.abs(stage - 2) * 1.4) * 0.45;
-      (ln.material as THREE.LineBasicMaterial).opacity = o;
-      ln.visible = o > 0.01;
-      if (ln.visible) {
-        formations.edges.forEach(([a, b], e) => {
-          work.positions[a].toArray(linePositions, e * 6);
-          work.positions[b].toArray(linePositions, e * 6 + 3);
-        });
-        lineGeo.attributes.position.needsUpdate = true;
-      }
-    }
-
     if (shadow.current) {
       const o = clamp01(1 - stage * 1.5);
       shadow.current.visible = o > 0.01;
@@ -367,8 +387,8 @@ function Sculpture({ quality, animate, onSlow }: { quality: Quality; animate: bo
     <>
       <ambientLight intensity={0.12} />
       <directionalLight position={[3, 5, 4]} intensity={1.6} color="#ffffff" />
-      <directionalLight position={[-4, -2, -3]} intensity={0.9} color="#8fa8c8" />
-      <pointLight position={[-2.5, 1.5, 3]} intensity={6} color="#f5f5f2" distance={10} />
+      <directionalLight position={[-4, -2, -3]} intensity={0.9} color="#7d9bcb" />
+      <pointLight position={[-2.5, 1.5, 3]} intensity={6} color="#f2f0eb" distance={10} />
 
       <mesh ref={shadow} rotation={[-Math.PI / 2.4, 0, 0]}>
         <planeGeometry args={[4, 4]} />
@@ -379,7 +399,7 @@ function Sculpture({ quality, animate, onSlow }: { quality: Quality; animate: bo
         <instancedMesh ref={blades} args={[geometry, undefined, n]} frustumCulled={false}>
           <meshPhysicalMaterial
             ref={material}
-            color="#cfd2d6"
+            color="#d6d3cd"
             metalness={1}
             roughness={0.3}
             clearcoat={0.5}
@@ -387,9 +407,6 @@ function Sculpture({ quality, animate, onSlow }: { quality: Quality; animate: bo
             envMapIntensity={1.15}
           />
         </instancedMesh>
-        <lineSegments ref={lines} geometry={lineGeo} frustumCulled={false}>
-          <lineBasicMaterial color="#d5d7da" transparent opacity={0} depthWrite={false} />
-        </lineSegments>
       </group>
     </>
   );
@@ -425,6 +442,7 @@ export default function KineticSculpture({ compact, animate, active, onFailure, 
       aria-hidden
     >
       <Environment />
+      {!animate && <RedrawOnScroll />}
       <Sculpture quality={quality} animate={animate} onSlow={onSlow} />
     </Canvas>
   );

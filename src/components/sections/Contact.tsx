@@ -108,7 +108,7 @@ export default function Contact() {
 
   return (
     <section ref={root} id="contact" aria-labelledby="contact-title" className="relative overflow-hidden border-t border-paper/[0.06] pb-24 pt-24 md:pb-32 md:pt-36">
-      <div aria-hidden className="pointer-events-none absolute -bottom-1/2 left-1/2 h-[90vmax] w-[90vmax] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(245,245,242,0.05),transparent)]" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-1/2 left-1/2 h-[90vmax] w-[90vmax] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(242,240,235,0.05),transparent)]" />
       <div className="container relative">
         <p className="kicker" data-reveal>
           06 / Contact
@@ -186,12 +186,12 @@ export default function Contact() {
             <div role="status" className="flex min-h-[420px] flex-col items-start justify-center rounded-3xl border border-paper/[0.08] bg-panel/70 p-8 md:p-12">
               <svg viewBox="0 0 64 64" className="sent-check h-16 w-16" aria-hidden>
                 <circle cx="32" cy="32" r="29" fill="none" stroke="url(#sent-grad)" strokeWidth="2.5" pathLength={1} className="sent-ring" />
-                <path d="M20 33 l8 8 l16 -18" fill="none" stroke="#F5F5F2" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" pathLength={1} className="sent-tick" />
+                <path d="M20 33 l8 8 l16 -18" fill="none" stroke="#F2F0EB" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" pathLength={1} className="sent-tick" />
                 <defs>
                   <linearGradient id="sent-grad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor="#F5F5F2" />
-                    <stop offset="0.5" stopColor="#D5D7DA" />
-                    <stop offset="1" stopColor="#8FA8C8" />
+                    <stop offset="0" stopColor="#F2F0EB" />
+                    <stop offset="0.5" stopColor="#D6D3CD" />
+                    <stop offset="1" stopColor="#7D9BD1" />
                   </linearGradient>
                 </defs>
               </svg>

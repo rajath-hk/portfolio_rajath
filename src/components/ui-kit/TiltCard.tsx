@@ -48,7 +48,7 @@ export function TiltCard({ children, className, max = 6 }: { children: ReactNode
         aria-hidden
         className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-500 group-hover/tilt:opacity-100"
         style={{
-          background: "radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(245, 245, 242, 0.06), transparent 45%)",
+          background: "radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(242,240,235, 0.06), transparent 45%)",
         }}
       />
     </div>

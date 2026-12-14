@@ -5,34 +5,36 @@
 /* Design tokens. Colors are HSL triplets so shadcn primitives keep working. */
 @layer base {
   :root {
-    /* Palette (RGB triplets): deep black, charcoal, soft white, muted gray, silver, steel accent. */
-    --c-night: 8 9 11; /* #08090B */
-    --c-panel: 20 22 25; /* #141619 */
-    --c-line: 36 39 44;
-    --c-haze: 150 153 159; /* #96999F */
-    --c-paper: 245 245 242; /* #F5F5F2 */
-    --c-silver: 213 215 218; /* #D5D7DA */
-    --c-steel: 143 168 200; /* #8FA8C8 */
+    /* Palette (RGB triplets): a richer, warm monochrome. Blacks lean warm instead of
+       blue-gray, surfaces step up in even layers, whites are ivory rather than paper-gray,
+       and the one accent is a deeper, more confident steel blue. */
+    --c-night: 11 11 13; /* #0B0B0D  page */
+    --c-panel: 23 23 25; /* #171719  raised surface */
+    --c-line: 41 41 44; /* #29292C  hairlines on raised surfaces */
+    --c-haze: 161 158 152; /* #A19E98  secondary text, 7.4:1 on night */
+    --c-paper: 242 240 235; /* #F2F0EB  ivory text */
+    --c-silver: 214 211 205; /* #D6D3CD  warm silver */
+    --c-steel: 125 155 209; /* #7D9BD1  accent */
 
-    --background: 220 10% 4%;
-    --foreground: 60 14% 96%;
-    --card: 216 11% 9%;
-    --card-foreground: 60 14% 96%;
-    --popover: 216 11% 9%;
-    --popover-foreground: 60 14% 96%;
-    --primary: 60 14% 96%;
-    --primary-foreground: 220 10% 4%;
-    --secondary: 216 9% 15%;
-    --secondary-foreground: 60 14% 96%;
-    --muted: 216 9% 13%;
-    --muted-foreground: 220 4% 61%;
-    --accent: 214 34% 67%;
-    --accent-foreground: 220 10% 4%;
-    --destructive: 0 62% 60%;
-    --destructive-foreground: 60 14% 96%;
-    --border: 216 9% 16%;
-    --input: 216 9% 20%;
-    --ring: 214 34% 67%;
+    --background: 240 8% 5%;
+    --foreground: 43 20% 94%;
+    --card: 240 4% 9.5%;
+    --card-foreground: 43 20% 94%;
+    --popover: 240 4% 9.5%;
+    --popover-foreground: 43 20% 94%;
+    --primary: 43 20% 94%;
+    --primary-foreground: 240 8% 5%;
+    --secondary: 240 3% 15%;
+    --secondary-foreground: 43 20% 94%;
+    --muted: 240 3% 13%;
+    --muted-foreground: 40 5% 61%;
+    --accent: 218 49% 65%;
+    --accent-foreground: 240 8% 5%;
+    --destructive: 0 62% 62%;
+    --destructive-foreground: 43 20% 94%;
+    --border: 240 3% 16%;
+    --input: 240 3% 20%;
+    --ring: 218 49% 65%;
     --radius: 0.5rem;
 
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -101,13 +103,13 @@
 @layer components {
   /* A section on the light surface: the same utilities, with the palette flipped. */
   .surface-light {
-    --c-night: 245 245 242;
-    --c-panel: 234 234 230;
-    --c-line: 214 214 209;
-    --c-haze: 98 101 108;
-    --c-paper: 8 9 11;
-    --c-silver: 60 63 69;
-    --c-steel: 62 88 122;
+    --c-night: 245 243 238; /* #F5F3EE  warm ivory surface */
+    --c-panel: 235 232 226;
+    --c-line: 216 212 205;
+    --c-haze: 96 93 88; /* #605D58, 6.2:1 on the surface */
+    --c-paper: 11 11 13;
+    --c-silver: 58 57 55;
+    --c-steel: 45 74 130; /* #2D4A82 */
     color-scheme: light;
     background: rgb(var(--c-night));
     color: rgb(var(--c-paper));
