@@ -5,10 +5,14 @@ import path from "path";
 // The site is served from GitHub Pages at https://rajath-hk.github.io/portfolio_rajath/,
 // so production assets must be requested under that path. Override with BASE_PATH
 // (for example BASE_PATH=/ for a custom domain or Netlify).
+// Vercel (https://rajathhegde.vercel.app/) serves the site from the root; it sets VERCEL=1
+// during its builds, so those builds use "/".
 const PAGES_BASE = "/portfolio_rajath/";
 
 export default defineConfig(({ command, isPreview }) => ({
-  base: process.env.BASE_PATH ?? (command === "build" || isPreview ? PAGES_BASE : "/"),
+  base:
+    process.env.BASE_PATH ??
+    (process.env.VERCEL ? "/" : command === "build" || isPreview ? PAGES_BASE : "/"),
   server: {
     host: "::",
     port: 8080,
