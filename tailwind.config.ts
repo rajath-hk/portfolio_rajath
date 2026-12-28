@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
@@ -26,15 +27,15 @@ export default {
         popover: { DEFAULT: "hsl(var(--popover))", foreground: "hsl(var(--popover-foreground))" },
         card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
         // Portfolio palette
-        // Surface colours are CSS variables so a section can flip to the light surface (.surface-light).
-        night: "rgb(var(--c-night) / <alpha-value>)",
-        panel: "rgb(var(--c-panel) / <alpha-value>)",
-        line: "rgb(var(--c-line) / <alpha-value>)",
-        haze: "rgb(var(--c-haze) / <alpha-value>)",
-        paper: "rgb(var(--c-paper) / <alpha-value>)",
-        silver: "rgb(var(--c-silver) / <alpha-value>)",
-        // The one restrained accent: a muted steel blue.
-        steel: "rgb(var(--c-steel) / <alpha-value>)",
+        ink: "#150f26",
+        night: "#1f1546",
+        violet: "#6a45e6",
+        lilac: "#cbb8f5",
+        cream: "#fff3dd",
+        sun: "#ffc93c",
+        coral: "#ff6b57",
+        mint: "#35c48f",
+        pink: "#f2559b",
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -42,31 +43,35 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        display: ['"Geist"', "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
-        sans: ['"Geist"', "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
-        serif: ['"Instrument Serif"', "ui-serif", "Georgia", "serif"],
-        mono: ['"Geist Mono"', "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        display: ["Anton", "Impact", "Haettenschweiler", "Arial Narrow Bold", "sans-serif"],
+        sans: ["Figtree", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
       },
       fontSize: {
-        // Modular scale (ratio ~1.25) with fluid display sizes
-        "display-xl": ["clamp(3.5rem, 13.5vw, 9.5rem)", { lineHeight: "0.92", letterSpacing: "-0.055em" }],
-        "display-lg": ["clamp(2.4rem, 5.4vw, 4.75rem)", { lineHeight: "1", letterSpacing: "-0.045em" }],
-        "display-md": ["clamp(1.8rem, 3.2vw, 2.75rem)", { lineHeight: "1.08", letterSpacing: "-0.035em" }],
+        // Poster sizes for .shout, limited by width and height so pinned screens always fit
+        mega: ["clamp(4.6rem, min(23vw, 19.5svh), 12.5rem)", { lineHeight: "0.94" }],
+        huge: ["clamp(3.3rem, min(9vw, 17svh), 8rem)", { lineHeight: "0.96" }],
+        title: ["clamp(3.2rem, min(7.3vw, 15svh), 6.9rem)", { lineHeight: "0.97" }],
+        big: ["clamp(2.5rem, min(5.6vw, 11svh), 5rem)", { lineHeight: "0.98" }],
+        mid: ["clamp(1.7rem, 2.4vw, 2.2rem)", { lineHeight: "1.02" }],
       },
       keyframes: {
         "accordion-down": { from: { height: "0" }, to: { height: "var(--radix-accordion-content-height)" } },
         "accordion-up": { from: { height: "var(--radix-accordion-content-height)" }, to: { height: "0" } },
-        "scroll-cue": {
-          "0%": { transform: "translateY(-100%)" },
-          "60%, 100%": { transform: "translateY(220%)" },
-        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "scroll-cue": "scroll-cue 2.4s cubic-bezier(0.6, 0, 0.2, 1) infinite",
       },
     },
   },
-  plugins: [tailwindcssAnimate],
+  plugins: [
+    tailwindcssAnimate,
+    // The pinned 3D chapters: side by side on wide screens, stacked on phones and upright tablets.
+    plugin(({ addVariant }) => {
+      addVariant("narrow", ["@media (max-width: 767px)", "@media (max-width: 1023px) and (orientation: portrait)"]);
+      addVariant("wide", ["@media (min-width: 1024px)", "@media (min-width: 768px) and (orientation: landscape)"]);
+      // A phone on its side.
+      addVariant("short", "@media (max-height: 480px) and (orientation: landscape)");
+    }),
+  ],
 } satisfies Config;

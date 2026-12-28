@@ -1,127 +1,195 @@
-import { useLayoutEffect, useRef } from "react";
-import { ArrowRight } from "lucide-react";
-import { heroState } from "@/components/three/heroState";
-import { SplitText } from "@/components/ui-kit/SplitText";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { MousePointer2 } from "lucide-react";
+import { onChapter, world } from "@/components/world/state";
+import { LaptopFrame } from "@/components/ui-kit/Comic";
 import { profile } from "@/data/profile";
+import { projects } from "@/data/projects";
 import { useIntroReady } from "@/lib/intro";
-import { gsap, useReducedMotion, useSmoothScroll } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/motion";
+import { ProjectLink } from "@/lib/transition";
+
+/** The poster line. The name comes first and stays longest. */
+const LINES = [
+  ["Rajath", "Hegde."],
+  ["I build", "software."],
+  ["Open to", "work."],
+];
+const HOLD_MS = 750;
+
+function Letters({ text, from }: { text: string; from: number }) {
+  return (
+    <>
+      {text.split("").map((ch, i) => (
+        <span key={i} className="swap-letter" style={{ "--i": from + i } as React.CSSProperties}>
+          {ch === " " ? "\u00a0" : ch}
+        </span>
+      ))}
+    </>
+  );
+}
+
+function Poster({ line, out = false }: { line: string[]; out?: boolean }) {
+  return (
+    <span aria-hidden className={out ? "swap-out absolute inset-x-0 top-0" : "block"}>
+      <span className="-mb-[0.06em] block overflow-hidden pt-[0.02em]">
+        <Letters text={line[0]} from={0} />
+      </span>
+      <span className="block overflow-hidden pt-[0.02em] text-sun">
+        <Letters text={line[1]} from={line[0].length} />
+      </span>
+    </span>
+  );
+}
 
 export default function Hero() {
-  const root = useRef<HTMLElement>(null);
+  const pin = useRef<HTMLDivElement>(null);
+  const ring = useRef<SVGCircleElement>(null);
   const ready = useIntroReady();
   const reduced = useReducedMotion();
-  const scroller = useSmoothScroll();
+  const [line, setLine] = useState(0);
+  const [last, setLast] = useState<number | null>(null);
+  const [shot, setShot] = useState(0);
+  const holding = useRef(false);
 
-  // Leaving the hero: the name drifts up and loosens, the rest fades a little faster.
+  // The laptop opens once the intro lifts.
   useLayoutEffect(() => {
-    const el = root.current;
-    if (!el || reduced) return;
-    const ctx = gsap.context(() => {
-      const st = { trigger: el, start: "top top", end: "bottom top", scrub: true };
-      gsap.to("[data-hero-name]", { yPercent: -30, scale: 0.94, opacity: 0.1, transformOrigin: "0% 100%", ease: "none", scrollTrigger: st });
-      gsap.to("[data-hero-rest]", { yPercent: -40, opacity: 0, ease: "none", scrollTrigger: { ...st, end: "60% top" } });
-      gsap.to("[data-hero-bar]", { opacity: 0, ease: "none", scrollTrigger: { ...st, end: "25% top" } });
-    }, el);
-    return () => ctx.revert();
-  }, [reduced]);
-
-  // Tell the 3D scene how much room there is above the text on narrow screens.
-  useLayoutEffect(() => {
-    const el = root.current;
-    const copy = el?.querySelector<HTMLElement>("[data-hero-copy]");
-    if (!el || !copy) return;
-    const measure = () => {
-      const h = window.innerHeight;
-      heroState.bandTop = 72 / h;
-      heroState.bandBottom = (copy.offsetTop - 12) / h;
+    world.introReady = ready;
+    return () => {
+      world.introReady = false;
     };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
+  }, [ready]);
+
+  useEffect(() => {
+    if (!ready || reduced) return;
+    const t = window.setTimeout(
+      () => {
+        setLast(line);
+        setLine((line + 1) % LINES.length);
+      },
+      line === 0 ? 5200 : 3000,
+    );
+    return () => window.clearTimeout(t);
+  }, [line, ready, reduced]);
+
+  // Leaving: the poster and the notes clear the way for the falling laptop.
+  useEffect(
+    () => onChapter("hero", (c) => pin.current?.style.setProperty("--gone", String(Math.min(1, c.p * 1.9)))),
+    [],
+  );
+
+  const next = useCallback(() => setShot((s) => (s + 1) % projects.length), []);
+  useEffect(() => {
+    world.heroShot = shot;
+  }, [shot]);
+
+  /* Press and hold: the ring fills, the laptop shakes, and the next project lands on its screen. */
+  const raf = useRef(0);
+  const press = () => {
+    if (holding.current) return;
+    holding.current = true;
+    cancelAnimationFrame(raf.current);
+    let before = performance.now();
+    const tick = (now: number) => {
+      const dt = now - before;
+      before = now;
+      world.hold = Math.max(0, Math.min(1, world.hold + (holding.current ? dt / HOLD_MS : -dt / 260)));
+      ring.current?.style.setProperty("stroke-dashoffset", String(1 - world.hold));
+      if (world.hold >= 1) {
+        holding.current = false;
+        next();
+        navigator.vibrate?.(18);
+      }
+      if (holding.current || world.hold > 0) raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+  };
+  const release = () => {
+    holding.current = false;
+  };
+  useEffect(() => {
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    window.addEventListener("blur", release);
+    return () => {
+      cancelAnimationFrame(raf.current);
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+      window.removeEventListener("blur", release);
+      world.hold = 0;
+    };
   }, []);
 
-  // Entrance: one orchestrated sequence once the intro lifts.
-  useLayoutEffect(() => {
-    const el = root.current;
-    if (!el || reduced) return;
-    const ctx = gsap.context(() => {
-      gsap.set(".split-char", { yPercent: 118 });
-      gsap.set("[data-hero-fade]", { opacity: 0, y: 16 });
-      gsap.set("[data-hero-rule]", { scaleX: 0 });
-    }, el);
-    const scene = document.querySelector("[data-scene-inner]");
-    if (scene) ctx.add(() => gsap.set(scene, { opacity: 0, scale: 0.94 }));
-    if (!ready) return () => ctx.revert();
-    ctx.add(() => {
-      const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-      tl.to(".split-char", { yPercent: 0, duration: 1.4, stagger: 0.03 })
-        .to(scene ?? [], { opacity: 1, scale: 1, duration: 2.2 }, 0.15)
-        .to("[data-hero-rule]", { scaleX: 1, duration: 1.6, ease: "expo.inOut" }, 0.3)
-        .to("[data-hero-fade]", { opacity: 1, y: 0, duration: 1.1, stagger: 0.08 }, 0.55);
-    });
-    return () => ctx.revert();
-  }, [ready, reduced]);
-
-  const toSection = (id: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    scroller.scrollTo(id);
-  };
+  const project = projects[shot];
 
   return (
-    <section
-      ref={root}
-      id="top"
-      aria-label="Introduction"
-      className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden pb-8 pt-28 md:pb-10"
-    >
-      <div className="container">
-        <div data-hero-copy className="max-w-[60rem]">
-          <p data-hero-fade className="kicker [@media(max-height:720px)]:mb-3">
-            {profile.role}
-          </p>
-          <h1 data-hero-name className="text-display-xl font-medium will-change-transform">
-            <SplitText text="Rajath" className="block" />
-            <SplitText text="Hegde" className="block" charClassName="split-char text-metal" />
-          </h1>
-          <div data-hero-rest>
-            <p
-              data-hero-fade
-              className="mt-8 max-w-[31rem] text-lg leading-relaxed text-paper/65 md:mt-10 md:text-xl md:leading-relaxed [@media(max-height:720px)]:mt-5 [@media(max-height:720px)]:text-base"
-            >
-              {profile.intro}
-            </p>
-            <div data-hero-fade className="mt-9 flex flex-wrap items-center gap-3 [@media(max-height:720px)]:mt-6">
-              <a href="#projects" className="btn btn-primary" onClick={toSection("projects")}>
-                View selected work <ArrowRight className="arrow h-4 w-4" aria-hidden />
-              </a>
-              <a href="#contact" className="btn btn-ghost" onClick={toSection("contact")}>
-                Get in touch
-              </a>
-            </div>
-          </div>
+    <section id="top" data-chapter="hero" aria-label="Introduction" className="relative h-[175svh]">
+      <div ref={pin} data-pin className="gutter sticky top-0 flex h-[100svh] flex-col overflow-hidden pb-5 pt-[76px] short:pb-3 short:pt-14 wide:pb-9 wide:pt-[84px]">
+        <h1 className="shout relative text-center text-mega short:text-[3.4rem]" style={{ opacity: "calc(1 - var(--gone, 0))", transform: "translateY(calc(var(--gone, 0) * -22vh))" }}>
+          <span className="sr-only">
+            {profile.name}, {profile.role}
+          </span>
+          {/* Keeps its place, unseen, until the intro lifts and the letters spring in. */}
+          <span key={ready ? "on" : "off"} className={ready ? "relative block" : "invisible relative block"}>
+            {last !== null && last !== line && <Poster key={`out-${last}`} line={LINES[last]} out />}
+            <Poster key={line} line={LINES[line]} />
+          </span>
+        </h1>
+
+        {/* Room for the laptop. On wide screens it runs down behind the notes. */}
+        <div data-stage className="mx-auto my-2 min-h-0 w-full max-w-[720px] flex-1 wide:-mb-10 wide:mt-0">
+          <LaptopFrame className="only-flat mx-auto mt-4 w-[min(80%,560px)]">
+            <img src={project.screenshots[0].src} alt="" className="aspect-[16/10] w-full object-cover object-top" />
+          </LaptopFrame>
         </div>
 
-        {/* Footer bar of the opening scene: location, scroll cue, availability. */}
-        <div data-hero-bar className="mt-12 md:mt-16 [@media(max-height:720px)]:mt-8">
-          <div data-hero-rule className="h-px origin-left bg-paper/15" />
-          <div className="mt-4 grid grid-cols-2 items-center font-mono text-[0.72rem] uppercase tracking-[0.14em] text-haze md:grid-cols-3">
-            <span data-hero-fade>{profile.location}</span>
-            <a
-              href="#about"
-              data-hero-fade
-              onClick={toSection("about")}
-              className="group hidden items-center justify-center gap-3 transition-colors hover:text-paper md:flex"
-            >
-              <span className="relative block h-8 w-px overflow-hidden bg-paper/15" aria-hidden>
-                <span className="absolute inset-x-0 top-0 h-1/3 bg-paper motion-safe:animate-[cue-travel_2.2s_var(--ease-in-out)_infinite]" />
-              </span>
-              Scroll
-            </a>
-            <span data-hero-fade className="flex items-center justify-end gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-steel" aria-hidden />
-              Open to roles
+        <div
+          className="relative grid items-end gap-4 wide:grid-cols-[1fr_auto_1fr]"
+          style={{ opacity: "calc(1 - var(--gone, 0) * 1.4)", transform: "translateY(calc(var(--gone, 0) * 60px))" }}
+        >
+          <div className="max-w-[23rem] narrow:mx-auto narrow:max-w-[30rem] narrow:text-center">
+            <p className="text-lg font-bold">{profile.role}, Bengaluru</p>
+            <p className="mt-0.5 text-[0.98rem] leading-snug">{profile.intro}</p>
+          </div>
+
+          <button
+            type="button"
+            onPointerDown={(e) => e.button === 0 && press()}
+            onContextMenu={(e) => e.preventDefault()}
+            // A keyboard or assistive click has no press to hold, so it moves on at once.
+            onClick={(e) => e.detail === 0 && next()}
+            className="btn btn-cream mx-auto touch-none select-none gap-3 pl-2 pr-5 [-webkit-touch-callout:none]"
+          >
+            <span className="relative grid h-9 w-9 place-items-center rounded-full bg-sun">
+              <svg viewBox="0 0 36 36" className="absolute -inset-0.5 -rotate-90" aria-hidden>
+                <circle ref={ring} cx="18" cy="18" r="16.4" fill="none" stroke="#6a45e6" strokeWidth="3.2" pathLength={1} strokeDasharray="1" strokeDashoffset="1" />
+              </svg>
+              <MousePointer2 className="h-4 w-4 fill-current" aria-hidden />
             </span>
+            Press and hold for the next project
+          </button>
+
+          <div className="on-light w-full max-w-[23rem] justify-self-end narrow:mx-auto narrow:justify-self-center [@media(max-height:700px)_and_(max-width:767px)]:hidden short:hidden" data-project-card>
+            <ProjectLink to={`/projects/${project.slug}`} className="block">
+              <span key={shot} className="relative block animate-[toast-in_0.6s_var(--spring)_both]">
+                <span aria-hidden className="absolute inset-x-3 -top-2.5 bottom-3 rounded-[20px] bg-cream/55" />
+                <span className="relative flex items-center gap-3 rounded-[20px] bg-cream p-3 text-ink">
+                  <span className="h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-violet">
+                    <img src={project.screenshots[0].src} alt="" className="h-full w-full object-cover object-left-top" />
+                  </span>
+                  <span className="min-w-0 flex-1 leading-tight">
+                    <span className="flex items-baseline justify-between gap-3">
+                      <span data-vt-title className="truncate font-bold">
+                        {project.title}
+                      </span>
+                      <span className="shrink-0 text-sm">
+                        {shot + 1} of {projects.length}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block truncate text-[0.94rem]">{project.status.label}</span>
+                  </span>
+                </span>
+              </span>
+            </ProjectLink>
           </div>
         </div>
       </div>

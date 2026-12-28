@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
-import { SignalTrace } from "@/components/ui-kit/SignalTrace";
+import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Github, Linkedin, Mail, MapPin } from "lucide-react";
 import { toast } from "sonner";
+import { world } from "@/components/world/state";
+import { Burst, Shout } from "@/components/ui-kit/Comic";
 import { profile } from "@/data/profile";
 import { useReveal } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -23,12 +24,12 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-sm text-paper/80">
+      <label htmlFor={id} className="mb-1.5 block font-bold">
         {label}
       </label>
       {children}
       {error && (
-        <p id={`${id}-error`} className="mt-2 text-sm text-red-300">
+        <p id={`${id}-error`} className="mt-1.5 text-[0.95rem] font-semibold text-[#b3261a]">
           {error}
         </p>
       )}
@@ -37,7 +38,10 @@ function Field({
 }
 
 const inputCls =
-  "w-full rounded-xl border border-paper/10 bg-panel/90 px-4 py-3 text-paper placeholder:text-haze/60 transition-colors focus:border-paper/50 focus:bg-panel focus:outline-none disabled:opacity-60";
+  "w-full rounded-2xl border-2 border-ink/20 bg-white px-4 py-3 text-ink transition-colors focus:border-violet focus:outline-none focus-visible:outline-none disabled:opacity-60 aria-[invalid=true]:border-[#d8402b]";
+
+/** Round icon in front of a contact detail. */
+const DOT = "grid h-12 w-12 shrink-0 place-items-center rounded-full bg-cream text-ink transition-transform duration-500 [transition-timing-function:var(--spring)] group-hover:-rotate-12 group-hover:scale-110";
 
 export default function Contact() {
   const root = useRef<HTMLElement>(null);
@@ -48,6 +52,15 @@ export default function Contact() {
   const [copied, setCopied] = useState(false);
   const another = useRef<HTMLButtonElement>(null);
   useReveal(root);
+
+  // Every field that is filled in switches on more of the city's windows; sending lights them all.
+  useEffect(() => {
+    const parts = [data.name.trim() ? 1 : 0, /^\S+@\S+\.\S+$/.test(data.email.trim()) ? 1 : 0, data.subject.trim() ? 1 : 0, Math.min(1, data.message.trim().length / 60)];
+    world.lit = status === "sent" ? 2 : parts.reduce((a, b) => a + b, 0) / parts.length;
+    return () => {
+      world.lit = 0;
+    };
+  }, [data, status]);
 
   const copyEmail = async () => {
     try {
@@ -107,34 +120,25 @@ export default function Contact() {
   const sending = status === "sending";
 
   return (
-    <section ref={root} id="contact" aria-labelledby="contact-title" className="relative overflow-hidden border-t border-paper/[0.06] pb-24 pt-24 md:pb-32 md:pt-36">
-      <div aria-hidden className="pointer-events-none absolute -bottom-1/2 left-1/2 h-[90vmax] w-[90vmax] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(242,240,235,0.05),transparent)]" />
-      <div className="container relative">
-        <p className="kicker" data-reveal>
-          06 / Contact
-        </p>
-        <h2 id="contact-title" className="text-display-xl font-medium" data-reveal>
-          Let's build
-          <br />
-          <span className="serif-accent text-metal">something useful.</span>
-          <SignalTrace />
-        </h2>
+    <section ref={root} id="contact" data-chapter="contact" aria-labelledby="contact-title" className="relative">
+      <div className="gutter relative min-h-[100svh] pb-[46svh] pt-28 md:pb-[42svh] md:pt-36">
+        <Shout id="contact-title" text="Let's build" accent="something useful." className="mx-auto max-w-[12ch] text-center text-huge" />
 
-        <div className="mt-16 grid gap-16 lg:grid-cols-12">
-          <div className="lg:col-span-5" data-reveal>
-            <p className="max-w-[28rem] text-lg text-paper/75">
+        <div className="mx-auto mt-10 grid max-w-[1180px] items-start gap-10 md:mt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+          <div data-reveal>
+            <p className="max-w-[30rem] text-lg leading-snug">
               I'm looking for software development and cloud engineering roles, and I'm happy to talk about any of the projects
               above. If you'd like my resume, ask in your message and I'll send the latest version.
             </p>
-            <ul className="mt-10 space-y-5">
-              <li className="flex items-center gap-3">
-                <a href={`mailto:${profile.email}`} className="group flex min-w-0 items-center gap-4">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-paper/10 transition-colors group-hover:border-steel/60">
-                    <Mail className="h-[18px] w-[18px]" aria-hidden />
+            <ul className="mt-8 space-y-4">
+              <li className="flex items-center gap-1 sm:gap-2">
+                <a href={`mailto:${profile.email}`} className="group flex min-w-0 items-center gap-3 sm:gap-4">
+                  <span className={DOT}>
+                    <Mail className="h-5 w-5" aria-hidden />
                   </span>
-                  <span className="min-w-0">
-                    <span className="block text-sm text-haze">Email</span>
-                    <span className="link-underline break-all">{profile.email}</span>
+                  <span className="min-w-0 leading-snug">
+                    <span className="block text-[0.95rem]">Email</span>
+                    <span className="link font-bold max-[400px]:text-[0.95rem] max-[340px]:break-all">{profile.email}</span>
                   </span>
                 </a>
                 <button
@@ -142,104 +146,91 @@ export default function Contact() {
                   onClick={copyEmail}
                   aria-label={copied ? "Email address copied" : "Copy email address"}
                   title="Copy email address"
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-haze transition-colors hover:bg-paper/5 hover:text-paper"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-cream hover:text-ink"
                 >
-                  {copied ? <Check className="h-4 w-4 text-steel" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+                  {copied ? <Check className="h-5 w-5" aria-hidden /> : <Copy className="h-[18px] w-[18px]" aria-hidden />}
                 </button>
               </li>
-              <li>
-                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4">
-                  <span className="grid h-11 w-11 place-items-center rounded-full border border-paper/10 transition-colors group-hover:border-steel/60">
-                    <Linkedin className="h-[18px] w-[18px]" aria-hidden />
-                  </span>
-                  <span>
-                    <span className="block text-sm text-haze">LinkedIn</span>
-                    <span className="link-underline">rajath-hegde</span>
-                  </span>
-                </a>
-              </li>
-              <li>
-                <a href={profile.github} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4">
-                  <span className="grid h-11 w-11 place-items-center rounded-full border border-paper/10 transition-colors group-hover:border-steel/60">
-                    <Github className="h-[18px] w-[18px]" aria-hidden />
-                  </span>
-                  <span>
-                    <span className="block text-sm text-haze">GitHub</span>
-                    <span className="link-underline">{profile.githubHandle}</span>
-                  </span>
-                </a>
-              </li>
-              <li className="flex items-center gap-4">
-                <span className="grid h-11 w-11 place-items-center rounded-full border border-paper/10">
-                  <MapPin className="h-[18px] w-[18px]" aria-hidden />
+              {(
+                [
+                  ["LinkedIn", "rajath-hegde", profile.linkedin, Linkedin],
+                  ["GitHub", profile.githubHandle, profile.github, Github],
+                ] as const
+              ).map(([label, handle, href, Icon]) => (
+                <li key={label}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4">
+                    <span className={DOT}>
+                      <Icon className="h-5 w-5" aria-hidden />
+                    </span>
+                    <span className="leading-snug">
+                      <span className="block text-[0.95rem]">{label}</span>
+                      <span className="link font-bold">{handle}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+              <li className="group flex items-center gap-4">
+                <span className={DOT}>
+                  <MapPin className="h-5 w-5" aria-hidden />
                 </span>
-                <span>
-                  <span className="block text-sm text-haze">Based in</span>
-                  {profile.location}, India
+                <span className="leading-snug">
+                  <span className="block text-[0.95rem]">Based in</span>
+                  <span className="font-bold">{profile.location}, India</span>
                 </span>
               </li>
             </ul>
           </div>
 
-          <div className="lg:col-span-7" data-reveal>
-          {status === "sent" ? (
-            <div role="status" className="flex min-h-[420px] flex-col items-start justify-center rounded-3xl border border-paper/[0.08] bg-panel/70 p-8 md:p-12">
-              <svg viewBox="0 0 64 64" className="sent-check h-16 w-16" aria-hidden>
-                <circle cx="32" cy="32" r="29" fill="none" stroke="url(#sent-grad)" strokeWidth="2.5" pathLength={1} className="sent-ring" />
-                <path d="M20 33 l8 8 l16 -18" fill="none" stroke="#F2F0EB" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" pathLength={1} className="sent-tick" />
-                <defs>
-                  <linearGradient id="sent-grad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor="#F2F0EB" />
-                    <stop offset="0.5" stopColor="#D6D3CD" />
-                    <stop offset="1" stopColor="#7D9BD1" />
-                  </linearGradient>
-                </defs>
-              </svg>
-              <h3 className="mt-8 text-display-md font-medium">Message sent</h3>
-              <p className="mt-4 max-w-[30rem] text-lg text-paper/75">
-                Thanks for writing. I read every message, and my reply will come by email to{" "}
-                <span className="text-paper [overflow-wrap:anywhere]">{sentTo}</span>.
-              </p>
-              <button ref={another} type="button" onClick={() => setStatus("idle")} className="btn btn-ghost mt-8">
-                Write another message
-              </button>
-            </div>
-          ) : (
-          <form onSubmit={onSubmit} noValidate className="space-y-6" aria-describedby="form-status">
-            <div className="grid gap-6 sm:grid-cols-2">
-              <Field id="name" label="Your name" error={errors.name}>
-                <input id="name" name="name" autoComplete="name" value={data.name} onChange={onChange} disabled={sending} aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} className={inputCls} />
-              </Field>
-              <Field id="email" label="Email address" error={errors.email}>
-                <input id="email" name="email" type="email" autoComplete="email" value={data.email} onChange={onChange} disabled={sending} aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} className={inputCls} />
-              </Field>
-            </div>
-            <Field id="subject" label="Subject (optional)">
-              <input id="subject" name="subject" value={data.subject} onChange={onChange} disabled={sending} className={inputCls} />
-            </Field>
-            <Field id="message" label="Message" error={errors.message}>
-              <textarea id="message" name="message" rows={6} value={data.message} onChange={onChange} disabled={sending} aria-invalid={!!errors.message} aria-describedby={errors.message ? "message-error" : undefined} className={cn(inputCls, "resize-y")} />
-            </Field>
-            <div className="flex flex-wrap items-center gap-5">
-              <button type="submit" disabled={sending} className="btn btn-primary min-w-[160px] disabled:cursor-wait disabled:opacity-70">
-                {sending ? (
-                  <>
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-night border-t-transparent" aria-hidden /> Sending
-                  </>
-                ) : (
-                  "Send message"
-                )}
-              </button>
-              <p id="form-status" role="status" aria-live="polite" className="text-sm">
-                {status === "error" ? (
-                  <span className="text-red-300">Message not sent. Try again or use the email link.</span>
-                ) : (
-                  <span className="text-haze">I read every message and reply by email.</span>
-                )}
-              </p>
-            </div>
-          </form>
-          )}
+          <div data-reveal data-solid className="on-light cut-c bg-cream p-6 text-ink sm:p-9">
+            {status === "sent" ? (
+              <div role="status" className="flex min-h-[440px] flex-col items-center justify-center text-center">
+                <Burst className="h-52 w-52 animate-[burst-in_0.7s_var(--ease-out)_both]">
+                  <span className="shout block -rotate-6 text-[3.2rem] leading-none">Sent!</span>
+                </Burst>
+                <p className="mt-6 max-w-[28rem] text-lg">
+                  Thanks for writing. I read every message, and my reply will come by email to{" "}
+                  <span className="font-bold [overflow-wrap:anywhere]">{sentTo}</span>.
+                </p>
+                <button ref={another} type="button" onClick={() => setStatus("idle")} className="btn btn-ink mt-7">
+                  Write another message
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={onSubmit} noValidate className="space-y-5" aria-describedby="form-status">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <Field id="name" label="Your name" error={errors.name}>
+                    <input id="name" name="name" autoComplete="name" value={data.name} onChange={onChange} disabled={sending} aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} className={inputCls} />
+                  </Field>
+                  <Field id="email" label="Email address" error={errors.email}>
+                    <input id="email" name="email" type="email" autoComplete="email" value={data.email} onChange={onChange} disabled={sending} aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} className={inputCls} />
+                  </Field>
+                </div>
+                <Field id="subject" label="Subject (optional)">
+                  <input id="subject" name="subject" value={data.subject} onChange={onChange} disabled={sending} className={inputCls} />
+                </Field>
+                <Field id="message" label="Message" error={errors.message}>
+                  <textarea id="message" name="message" rows={5} value={data.message} onChange={onChange} disabled={sending} aria-invalid={!!errors.message} aria-describedby={errors.message ? "message-error" : undefined} className={cn(inputCls, "resize-y")} />
+                </Field>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                  <button type="submit" disabled={sending} className="btn btn-ink min-w-[170px] disabled:cursor-wait disabled:opacity-70">
+                    {sending ? (
+                      <>
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-cream border-t-transparent" aria-hidden /> Sending
+                      </>
+                    ) : (
+                      "Send message"
+                    )}
+                  </button>
+                  <p id="form-status" role="status" aria-live="polite" className="text-[0.95rem]">
+                    {status === "error" ? (
+                      <span className="font-semibold text-[#b3261a]">Message not sent. Try again or use the email link.</span>
+                    ) : (
+                      "I read every message and reply by email."
+                    )}
+                  </p>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       </div>

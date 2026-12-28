@@ -14,42 +14,14 @@ const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
 /* ------------------------------------------------------------------ */
 
 /**
- * Visitors can switch animations off (or back on) from the nav. The choice is
- * stored as "off" / "on" under MOTION_KEY; with no choice the system setting
- * (prefers-reduced-motion) decides. index.html reads the same key before first
- * paint, so there is no flash of animated content.
+ * Animations always start on their own; there is no on/off control. Set this to
+ * true to show the still version to visitors whose device asks for reduced
+ * motion (and restore the matching check in index.html).
  */
-export const MOTION_KEY = "rh-motion";
-const motionListeners = new Set<() => void>();
+const FOLLOW_SYSTEM_SETTING: boolean = false;
 
-function storedMotion(): "on" | "off" | null {
-  try {
-    const v = window.localStorage.getItem(MOTION_KEY);
-    return v === "on" || v === "off" ? v : null;
-  } catch {
-    return null;
-  }
-}
-
-export const prefersReducedMotion = () => {
-  if (typeof window === "undefined") return false;
-  const stored = storedMotion();
-  if (stored) return stored === "off";
-  return window.matchMedia(REDUCED_QUERY).matches;
-};
-
-export function setMotionEnabled(on: boolean) {
-  try {
-    const systemReduced = window.matchMedia(REDUCED_QUERY).matches;
-    // Store only a choice that differs from the system setting.
-    if (on === !systemReduced) window.localStorage.removeItem(MOTION_KEY);
-    else window.localStorage.setItem(MOTION_KEY, on ? "on" : "off");
-  } catch {
-    /* storage blocked: the change still applies to this visit */
-  }
-  document.documentElement.classList.toggle("motion-off", !on);
-  motionListeners.forEach((fn) => fn());
-}
+export const prefersReducedMotion = () =>
+  FOLLOW_SYSTEM_SETTING && typeof window !== "undefined" && window.matchMedia(REDUCED_QUERY).matches;
 
 export function useReducedMotion() {
   const [reduced, setReduced] = useState(prefersReducedMotion);
@@ -57,11 +29,7 @@ export function useReducedMotion() {
     const mq = window.matchMedia(REDUCED_QUERY);
     const onChange = () => setReduced(prefersReducedMotion());
     mq.addEventListener("change", onChange);
-    motionListeners.add(onChange);
-    return () => {
-      mq.removeEventListener("change", onChange);
-      motionListeners.delete(onChange);
-    };
+    return () => mq.removeEventListener("change", onChange);
   }, []);
   return reduced;
 }
@@ -88,8 +56,6 @@ type ScrollApi = {
   stop: () => void;
   start: () => void;
 };
-
-const NAV_OFFSET = -72;
 
 const ScrollContext = createContext<ScrollApi>({
   scrollTo: () => undefined,
@@ -131,12 +97,15 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const api = useRef<ScrollApi>({
     scrollTo: (target, opts) => {
       const lenis = lenisRef.current;
+      // Lenis measures the page a moment after it changes; without this, a jump right after
+      // opening a page would stop at the previous page's height.
+      lenis?.resize();
       if (typeof target === "string") {
         const el = document.getElementById(target);
         if (!el) return;
-        if (lenis) lenis.scrollTo(el, { offset: NAV_OFFSET, immediate: opts?.immediate, force: true });
+        if (lenis) lenis.scrollTo(el, { immediate: opts?.immediate, force: true });
         else {
-          const y = el.getBoundingClientRect().top + window.scrollY + NAV_OFFSET;
+          const y = el.getBoundingClientRect().top + window.scrollY;
           window.scrollTo({ top: y, behavior: opts?.immediate || prefersReducedMotion() ? "auto" : "smooth" });
         }
         return;
@@ -159,7 +128,7 @@ const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : use
 
 /**
  * Reveals every [data-reveal] element inside `scope` as it scrolls into view.
- * `data-reveal="fade"` skips the vertical movement. Cleans up with the component.
+ * Cleans up with the component.
  */
 export function useReveal(scope: RefObject<HTMLElement>) {
   const reduced = useReducedMotion();
@@ -176,9 +145,10 @@ export function useReveal(scope: RefObject<HTMLElement>) {
           gsap.to(els, {
             opacity: 1,
             y: 0,
-            duration: 1,
-            ease: "expo.out",
-            stagger: 0.08,
+            rotate: 0,
+            duration: 0.8,
+            ease: "back.out(1.5)",
+            stagger: 0.07,
             overwrite: true,
           }),
       });

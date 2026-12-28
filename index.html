@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0B0B0D" />
+    <meta name="theme-color" content="#150f26" />
     <title>Rajath Hegde | Software Developer and MCA Student</title>
     <meta
       name="description"
@@ -34,7 +34,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@500..800&display=swap"
     />
 
     <script type="application/ld+json">
@@ -53,14 +53,9 @@
       }
     </script>
 
-    <!-- Enable reveal styles before first paint, unless the visitor prefers reduced motion. -->
+    <!-- Enable reveal styles before first paint. Animations always play on their own. -->
     <script>
-      (function () {
-        var stored = null;
-        try { stored = localStorage.getItem("rh-motion"); } catch (e) {}
-        var reduce = stored === "off" || (stored !== "on" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-        document.documentElement.classList.add(reduce ? "motion-off" : "motion-ok");
-      })();
+      document.documentElement.classList.add("motion-ok");
     </script>
 
     <!-- GitHub Pages SPA fallback: restore a deep link that 404.html redirected here. -->
@@ -82,9 +77,9 @@
 
   <body>
     <noscript>
-      <p style="font-family: sans-serif; padding: 2rem; color: #F2F0EB; background: #0B0B0D">
+      <p style="font-family: sans-serif; padding: 2rem; color: #fff3dd; background: #150f26">
         Rajath Hegde, software developer and MCA student. This site needs JavaScript. Find my work at
-        <a href="https://github.com/rajath-hk" style="color: #D6D3CD">github.com/rajath-hk</a>.
+        <a href="https://github.com/rajath-hk" style="color: #ffc93c">github.com/rajath-hk</a>.
       </p>
     </noscript>
     <div id="root"></div>

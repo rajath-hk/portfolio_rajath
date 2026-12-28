@@ -1,88 +1,69 @@
-import { useLayoutEffect, useRef } from "react";
-import { SignalTrace } from "@/components/ui-kit/SignalTrace";
+import { useRef } from "react";
+import { Shout, Tear } from "@/components/ui-kit/Comic";
 import { education, profile } from "@/data/profile";
-import { gsap, useReducedMotion, useReveal } from "@/lib/motion";
+import { useReveal } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+
+/** Oldest first, so the steps climb to where I am now. */
+const steps = [...education].reverse();
+const STEP = [
+  { bg: "bg-[#1b6f55] text-cream", rise: "lg:mt-36" },
+  { bg: "bg-[#24936e] text-ink", rise: "lg:mt-24" },
+  { bg: "bg-mint text-ink", rise: "lg:mt-12" },
+  { bg: "bg-sun text-ink", rise: "" },
+];
+const BUBBLE = ["bg-sun", "bg-coral", "bg-cream", "bg-lilac", "bg-pink", "bg-mint"];
 
 export default function Education() {
   const root = useRef<HTMLElement>(null);
-  const reduced = useReducedMotion();
   useReveal(root);
 
-  useLayoutEffect(() => {
-    const el = root.current;
-    if (!el || reduced) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        "[data-edu-line]",
-        { scaleY: 0 },
-        { scaleY: 1, ease: "none", scrollTrigger: { trigger: "[data-edu-list]", start: "top 65%", end: "bottom 60%", scrub: true } },
-      );
-      el.querySelectorAll<HTMLElement>("[data-edu-item]").forEach((item) => {
-        gsap.fromTo(
-          item.querySelector("[data-edu-dot]"),
-          { scale: 0.4, backgroundColor: "#0B0B0D" },
-          { scale: 1, backgroundColor: "#7D9BD1", ease: "back.out(2)", duration: 0.5, scrollTrigger: { trigger: item, start: "top 62%", toggleActions: "play none none reverse" } },
-        );
-      });
-    }, el);
-    return () => ctx.revert();
-  }, [reduced]);
-
   return (
-    <section ref={root} id="education" aria-labelledby="education-title" className="section-pad relative border-t border-paper/[0.06]">
-      <div className="container grid gap-14 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <div className="lg:sticky lg:top-28">
-            <p className="kicker" data-reveal>
-              05 / Education
-            </p>
-            <h2 id="education-title" className="text-display-lg font-medium" data-reveal>
-              Education
-              <SignalTrace />
-            </h2>
-            <p className="mt-6 max-w-[24rem] text-paper/70" data-reveal>
-              From a science stream in Kundapura to a master's in computer applications in Bengaluru.
-            </p>
-            <div className="mt-10" data-reveal>
-              <h3 className="text-lg font-medium tracking-[-0.02em]">Languages I speak</h3>
-              <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-[0.95rem]">
-                {profile.languages.map((l) => (
-                  <div key={l.name}>
-                    <dt className="text-paper">{l.name}</dt>
-                    <dd className="text-sm text-haze">{l.level}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </div>
+    <section ref={root} data-solid id="education" aria-labelledby="education-title" className="tear-b relative z-[3] bg-[#0c3b3a] pb-24 pt-24 md:pb-32 md:pt-32">
+      <Tear side="top" seed={41} line="#fff3dd" className="text-[#0c3b3a]" />
+      <div className="gutter">
+        <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
+          <Shout id="education-title" text="Kundapura to" accent="Bengaluru" className="text-huge" />
+          <p className="max-w-[28rem] text-lg" data-reveal>
+            From a science stream in Kundapura to a master's in computer applications in Bengaluru.
+          </p>
         </div>
 
-        <div className="relative lg:col-span-7 lg:col-start-6">
-          <div aria-hidden className="absolute bottom-4 left-[11px] top-4 w-px bg-paper/10">
-            <div data-edu-line className="h-full w-full origin-top bg-paper/60" />
-          </div>
-          <ol data-edu-list className="space-y-6">
-            {education.map((e, i) => (
-              <li key={e.degree} data-edu-item className="relative pl-14" data-reveal>
-                <span aria-hidden data-edu-dot className="absolute left-[5px] top-8 h-[13px] w-[13px] rounded-full border-2 border-steel bg-steel" />
-                <div className={cn("rounded-2xl border p-6 md:p-8", e.current ? "border-steel/30 bg-steel/[0.04]" : "border-paper/[0.07]")}>
-                  <div className="flex flex-wrap items-baseline justify-between gap-3">
-                    <p className="text-sm text-haze">
-                      <span className="sr-only">Step {i + 1}: </span>
-                      {e.period}
-                    </p>
-                    {e.current && <span className="rounded-full bg-steel/15 px-3 py-0.5 text-xs text-steel">Current</span>}
-                  </div>
-                  <h3 className="mt-2 text-2xl font-medium tracking-[-0.02em]">{e.degree}</h3>
-                  <p className="mt-1 text-paper/80">{e.institution}</p>
-                  {e.detail && <p className="mt-3 text-[0.95rem] text-paper/60">{e.detail}</p>}
+        <ol className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:items-end lg:gap-3">
+          {steps.map((e, i) => (
+            <li key={e.degree} data-reveal className="h-full">
+              <div className={cn("flex min-h-[250px] flex-col p-7 pb-9 lg:min-h-[430px]", ["cut-b", "cut-d", "cut-c", "cut-a"][i % 4], STEP[i].bg, STEP[i].rise)}>
+                <p className="shout text-[2.6rem] leading-none lg:text-[clamp(2.2rem,3.3vw,3.2rem)]">{e.current ? "Now" : e.period.replace("Completed ", "")}</p>
+                <div className="mt-auto pt-8">
+                  <h3 className="text-xl font-extrabold leading-tight">{e.degree}</h3>
+                  <p className="mt-1.5 font-semibold leading-snug">{e.institution}</p>
+                  <p className="mt-1 text-[0.95rem]">{e.period}</p>
+                  {e.detail && <p className="mt-3 text-[0.98rem] leading-snug">{e.detail}</p>}
                 </div>
-              </li>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-20 grid items-center gap-8 lg:mt-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+          <Shout as="h3" text="Six" accent="languages" className="max-w-[9ch] text-big" />
+          <dl className="flex flex-wrap gap-x-4 gap-y-9">
+            {profile.languages.map((l, i) => (
+              <div key={l.name} data-reveal className={i % 2 ? "md:translate-y-5" : undefined}>
+                <div
+                  className={cn("relative rounded-[26px] px-6 py-3.5 text-ink", BUBBLE[i % BUBBLE.length])}
+                  style={{ animation: `bob ${5 + (i % 3)}s var(--ease-in-out) ${-i * 0.8}s infinite` }}
+                >
+                  <dt className="shout text-[1.9rem] leading-tight">{l.name}</dt>
+                  <dd className="font-semibold">{l.level}</dd>
+                  <span aria-hidden className={cn("absolute -bottom-3 left-8 h-6 w-7 [clip-path:polygon(0_0,100%_0,18%_100%)]", BUBBLE[i % BUBBLE.length])} />
+                </div>
+              </div>
             ))}
-          </ol>
+          </dl>
         </div>
       </div>
+      <Tear side="bottom" seed={46} line="#fff3dd" className="text-[#0c3b3a]" />
     </section>
   );
 }

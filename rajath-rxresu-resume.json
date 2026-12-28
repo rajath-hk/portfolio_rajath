@@ -56,25 +56,6 @@
       "hidden": false,
       "items": [
         {
-          "id": "exp_mov_agency",
-          "hidden": false,
-          "company": "MOV Agency",
-          "position": "Video Editor & Content Creator",
-          "date": {
-            "start": "2023-01-01",
-            "end": ""
-          },
-          "summary": "Creating engaging educational content for digital marketing and editing courses.",
-          "url": "",
-          "descriptions": [
-            "Edited 50+ educational videos for an e-learning platform.",
-            "Created custom animations to improve learning outcomes.",
-            "Collaborated with instructors on content flow and structure.",
-            "Delivered high-quality production on tight timelines.",
-            "Improved viewer engagement by 40% with dynamic editing techniques."
-          ]
-        },
-        {
           "id": "exp_personal_projects",
           "hidden": false,
           "company": "Personal Projects",
@@ -91,25 +72,6 @@
             "Developed responsive products with React, Node.js, and MongoDB.",
             "Implemented authentication flows and REST APIs.",
             "Deployed projects using cloud platforms including Vercel and Render."
-          ]
-        },
-        {
-          "id": "exp_freelance_design",
-          "hidden": false,
-          "company": "Freelance",
-          "position": "Creative Designer",
-          "date": {
-            "start": "2021-01-01",
-            "end": "2025-12-31"
-          },
-          "summary": "Designed visual and motion content for brands and digital platforms.",
-          "url": "",
-          "descriptions": [
-            "Created brand identities for 10+ startups.",
-            "Designed UI/UX for web and mobile products.",
-            "Produced motion graphics for campaigns and social content.",
-            "Developed print and event marketing assets.",
-            "Managed projects from concept to final delivery."
           ]
         }
       ]

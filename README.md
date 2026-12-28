@@ -1,7 +1,7 @@
 # Rajath Hegde, portfolio
 
-A single-page portfolio with a scroll-driven 3D scene, built with Vite, React, TypeScript,
-Tailwind CSS, three.js (react-three-fiber), GSAP ScrollTrigger and Lenis.
+A comic-style portfolio told in five scroll-driven 3D chapters, built with Vite, React,
+TypeScript, Tailwind CSS, three.js, GSAP ScrollTrigger and Lenis.
 It deploys to GitHub Pages under `/portfolio_rajath/`.
 
 ## Run it
@@ -27,33 +27,42 @@ Pushing to `main` deploys through `.github/workflows/deploy.yml`.
 
 Only add screenshots that come from the real application.
 
-## How the motion works
+## How the page works
 
-- **One 3D scene for the whole home page.** `HeroVisual` loads `GraphSculpture` lazily into a fixed
-  layer. The sculpture stands beside the name, then travels, turns and spreads as you scroll.
-  `src/components/three/heroState.ts` is the shared state the scene reads every frame; nothing
-  in it causes a React render.
-- **Clickable hubs.** Five nodes of the sculpture carry labels (`HubLabels.tsx`) that open a
-  project or jump to a section. They are real buttons, shown on tablet and desktop.
-- **Pointer depth.** `usePageMotion` writes the pointer to `--px` / `--py`; any element with
-  `data-depth` (and `--d` for strength) shifts with it. Do not put `data-depth` on an element
-  GSAP animates: GSAP takes over the `translate` property.
+- **Chapters and flat pages.** Hero, About, Skills, Projects and Contact are 3D chapters, marked
+  `data-chapter` (all but Contact hold still while they play). Flat comic sections with torn edges
+  sit between them.
+- **One 3D world.** `src/components/world/scene.ts` draws everything on one canvas behind the page,
+  and `shapes.ts` builds the models in code (there are no model files). The laptop opens in the
+  hero, lands on the desk in About, and comes back in Projects.
+- **Each scene has its own space.** A chapter leaves an empty `data-stage` area and the scene fits
+  itself inside it, so the 3D does not sit on the text.
+- **Scrolling does not re-render React.** `src/lib/chapters.ts` writes the scroll progress into
+  `src/components/world/state.ts`, which the scene reads every frame. Components that need it
+  subscribe with `onChapter`.
+- **It answers the visitor.** `src/lib/worldInput.ts` handles the pointer, clicks (sparks), dragging
+  the laptop, touch, and tilt on Android. Press and hold in the hero shows the next project.
+  Filling in the contact form lights up the city.
+- **Sky colours** follow the chapter through `data-sky` on `<html>` (see `src/index.css`).
+- **Layouts.** The `wide:`, `narrow:` and `short:` Tailwind variants (`tailwind.config.ts`) arrange
+  the chapters: side by side, stacked (phones and upright tablets), and phones on their side.
 - **Page transitions.** `ProjectLink` / `useProjectNavigate` (`src/lib/transition.tsx`) use the
   View Transitions API so a project title morphs into the project page heading.
-- **Project pages** have a glow in the project's accent colour, and a pinned walkthrough of the
-  screens on large screens (`ScreenWalkthrough.tsx`).
+
+After changing `tailwind.config.ts`, restart `npm run dev` if new classes do not show up.
 
 ## Accessibility and performance
 
-- Visitors can switch animations off with the pause button in the nav (or in the phone menu).
-  The choice is stored as `rh-motion` in localStorage. Without a choice the system
-  "reduce motion" setting decides. With motion off the page is fully readable and static.
-- The 3D scene is skipped when WebGL is missing, on devices reporting 2 GB of memory or less,
-  or with Data Saver on. If the frame rate stays under 24 fps it swaps itself for a static
-  drawing for the rest of the visit.
-- Three.js geometries, materials and textures are disposed when the scene unmounts.
-- Text was checked against WCAG AA contrast on every page (normal text at least 4.5:1).
+- Animations start on their own for every visitor; there is no on/off control, and the system
+  "reduce motion" setting is not followed. To follow it, set `FOLLOW_SYSTEM_SETTING` to `true`
+  in `src/lib/motion.tsx` (and restore the matching check in `index.html`).
+- The 3D code (about 142 KB compressed) loads after the page. It is skipped without WebGL 2, on
+  devices reporting 2 GB of memory or less, or with Data Saver on. If the device is too slow, the
+  page lowers the resolution first and then switches to its flat version for the rest of the visit.
+- Nothing is drawn while only flat sections are on screen, and all 3D memory is released when the
+  visitor leaves the page.
 
-## Checkpoint
+## Checkpoints
 
-The tag `pre-redesign-checkpoint` marks the site before this redesign.
+These tags mark earlier versions of the site: `before-comic-redesign` (the monochrome design with the
+3D sculpture) and `pre-redesign-checkpoint` (before that).

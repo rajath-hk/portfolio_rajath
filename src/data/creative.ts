@@ -21,7 +21,7 @@ export const disciplines: Discipline[] = [
     id: "video",
     title: "Video editing",
     description:
-      "Course and tutorial edits for MOV Agency: pacing a lesson, cutting to the point, and adding motion where it helps a concept land.",
+      "Course and tutorial edits: pacing a lesson, cutting to the point, and adding motion where it helps a concept land.",
     tools: ["Premiere Pro", "After Effects", "DaVinci Resolve"],
   },
   {

@@ -1,31 +1,33 @@
 import { Link } from "react-router-dom";
 import { profile } from "@/data/profile";
 
+const LINK = "link inline-flex min-h-[44px] items-center";
+
 export default function SiteFooter() {
   return (
-    <footer className="border-t border-paper/[0.06]">
-      <div className="container flex flex-col gap-6 py-10 text-sm text-haze md:flex-row md:items-center md:justify-between">
+    <footer className="relative z-[2] -mt-px bg-ink">
+      <div className="gutter flex flex-col gap-3 py-7 text-[0.95rem] md:flex-row md:items-center md:justify-between">
         <p>
           © {new Date().getFullYear()} {profile.name}. Built with React, Three.js and GSAP.
         </p>
-        <ul className="flex flex-wrap gap-x-6 gap-y-0 md:gap-y-2">
+        <ul className="flex flex-wrap gap-x-6">
           <li>
-            <a className="link-underline inline-flex min-h-[44px] items-center hover:text-paper md:min-h-0" href={profile.github} target="_blank" rel="noopener noreferrer">
+            <a className={LINK} href={profile.github} target="_blank" rel="noopener noreferrer">
               GitHub
             </a>
           </li>
           <li>
-            <a className="link-underline inline-flex min-h-[44px] items-center hover:text-paper md:min-h-0" href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+            <a className={LINK} href={profile.linkedin} target="_blank" rel="noopener noreferrer">
               LinkedIn
             </a>
           </li>
           <li>
-            <a className="link-underline inline-flex min-h-[44px] items-center hover:text-paper md:min-h-0" href={`mailto:${profile.email}`}>
+            <a className={LINK} href={`mailto:${profile.email}`}>
               Email
             </a>
           </li>
           <li>
-            <Link className="link-underline inline-flex min-h-[44px] items-center hover:text-paper md:min-h-0" to="/#projects">
+            <Link className={LINK} to="/#projects">
               Projects
             </Link>
           </li>

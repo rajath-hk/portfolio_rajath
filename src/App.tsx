@@ -47,7 +47,7 @@ function ScrollManager() {
 function PageFrame() {
   const { pathname } = useLocation();
   return (
-    <main id="main" key={pathname} className="animate-in fade-in duration-500">
+    <main id="main" key={pathname} className="animate-[page-in_0.5s_ease-out]">
       <Suspense fallback={<div className="min-h-[100svh]" aria-busy="true" />}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -71,13 +71,13 @@ export default function App() {
     <BrowserRouter basename={basename}>
       <SmoothScrollProvider>
         <IntroContext.Provider value={introReady}>
-          <div className="grain relative min-h-screen">
+          <div className="relative min-h-screen">
             <Loader onDone={onIntroDone} />
             <ScrollManager />
             <SiteNav />
             <PageFrame />
             <SiteFooter />
-            <Toaster theme="dark" position="bottom-right" />
+            <Toaster theme="light" position="bottom-right" />
           </div>
         </IntroContext.Provider>
       </SmoothScrollProvider>

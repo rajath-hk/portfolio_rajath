@@ -63,23 +63,3 @@ export const education: EducationEntry[] = [
     period: "Completed 2019",
   },
 ];
-
-/**
- * Work history from the owner's resume data. Only roles and plain descriptions are shown;
- * quantified claims that could not be verified from source files were left out.
- */
-export const experience = [
-  {
-    role: "Video editor and content creator",
-    org: "MOV Agency",
-    period: "2023 to present",
-    summary:
-      "Editing educational videos for digital marketing and editing courses, adding custom animation, and working with instructors on how each lesson flows.",
-  },
-  {
-    role: "Freelance creative designer",
-    org: "Independent",
-    period: "2021 to 2025",
-    summary: "Visual identity, motion graphics and social content for small brands and digital platforms.",
-  },
-];
