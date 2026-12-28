@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import portrait from "@/assets/profile.jpg";
+import portrait from "@/assets/portrait.webp";
 import { onChapter } from "@/components/world/state";
 import { Burst, Shout, Tear } from "@/components/ui-kit/Comic";
 import { profile } from "@/data/profile";
@@ -126,16 +126,30 @@ function Meet() {
 
         <div className="mt-12 grid items-start gap-12 lg:mt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
           <div className="relative mx-auto w-full max-w-[400px] lg:sticky lg:top-24" data-reveal>
-            <Burst className="absolute -inset-x-[24%] -top-[8%] aspect-square" spikes={17} />
-            <img
-              src={portrait}
-              alt="Portrait of Rajath Hegde in a dark suit and blue tie"
-              width={768}
-              height={1239}
-              loading="lazy"
-              decoding="async"
-              className="relative mx-auto block h-auto w-[78%] -rotate-2 border-[6px] border-ink"
-            />
+            <Burst className="absolute -inset-x-[22%] top-[-14%] aspect-square" spikes={17} />
+            {/* A comic panel: the head breaks out over the top edge, the sides and bottom are cropped by the frame. */}
+            <div className="relative mx-auto w-[84%] -rotate-2">
+              <div className="absolute inset-x-0 bottom-0 top-[19%] border-[6px] border-ink bg-violet">
+                <div
+                  aria-hidden
+                  className="absolute inset-0 bg-[radial-gradient(circle,#a88bff_30%,transparent_33%)] bg-[length:14px_14px] [mask-image:linear-gradient(200deg,#000,transparent_62%)]"
+                />
+              </div>
+              <div className="relative mx-[5px] overflow-hidden pb-[6px]">
+                {/* A little wider than the frame, so it can lean with the pointer without showing its edge. */}
+                <img
+                  src={portrait}
+                  alt="Rajath Hegde in amber sunglasses and a brown shirt with white embroidery"
+                  width={828}
+                  height={1144}
+                  loading="lazy"
+                  decoding="async"
+                  className="relative -left-[3%] block h-auto w-[106%] max-w-none"
+                  style={{ transform: "translateX(calc(var(--px, 0) * 7px))" }}
+                />
+              </div>
+              <div aria-hidden className="absolute inset-x-0 bottom-0 h-[6px] bg-ink" />
+            </div>
           </div>
 
           <div>

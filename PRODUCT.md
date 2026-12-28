@@ -37,7 +37,7 @@ Name "Rajath Hegde", hero subtitle "Software Developer". Comic-style direction c
 
 - Projects with verified detail in `src/data/projects.ts`: MemoGraph, CampusQuiz, Virtual Programming Lab (plus smaller listed ones).
 - Education from the resume PDF: BCA 2024 (MGM Evening College, Udupi, CGPA 7.48), PUC PCMC 2021, SSLC 2019, MCA in progress.
-- Portrait in `src/assets/profile.jpg`.
+- Portrait in `src/assets/portrait.webp` (cut-out photo supplied by the owner on 2026-12-29, with a sticker outline).
 - No testimonials, metrics or creative-work files yet: the creative gallery stays empty until real files are supplied. Never invent content.
 
 ## Product Principles
